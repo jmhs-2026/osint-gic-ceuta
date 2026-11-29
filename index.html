@@ -458,9 +458,19 @@ document.addEventListener("click",function(e){
 
 /* ===== Informe-novedad: último Word (cifrado) + "+" de administrador ===== */
 var REPO="jmhs-2026/osint-gic-ceuta", NOV=null;
+var NOVLIST=[],DOCCACHE={};
 async function loadNov(){
-  NOV=null;
-  try{var r=await fetch("novedad.json?t="+Date.now(),{cache:"no-store"});if(r.ok){var j=await r.json();if(j&&j.ct)NOV=j}}catch(e){}
+  NOV=null;NOVLIST=[];
+  try{var r=await fetch("novedades/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok){var l=await r.json();if(Array.isArray(l))NOVLIST=l}}catch(e){}
+  if(!NOVLIST.length){try{var r2=await fetch("novedad.json?t="+Date.now(),{cache:"no-store"});if(r2.ok){var j=await r2.json();if(j&&j.ct)NOVLIST=[{id:"legacy",t:j.t,nombre:j.nombre,file:"novedad.json"}]}}catch(e){}}
+  Object.keys(DOCCACHE).forEach(function(id){if(!NOVLIST.some(function(x){return x.id===id}))NOVLIST.push(DOCCACHE[id].meta)});
+  NOVLIST.sort(function(a,b){return String(b.t).localeCompare(String(a.t))});
+  NOV=NOVLIST[0]||null;
+}
+async function fetchDoc(m){
+  if(DOCCACHE[m.id])return DOCCACHE[m.id].bytes;
+  var r=await fetch(m.file+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("doc");
+  return decNov(await r.json());
 }
 function fmtT(t){try{return new Date(t).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 async function decNov(n){
@@ -483,36 +493,54 @@ function loadXlsx(){
 var MIMES={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pdf:"application/pdf",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",xls:"application/vnd.ms-excel"};
 function extOf(n){var m=/\.([a-z0-9]+)$/i.exec(n||"");return m?m[1].toLowerCase():"docx"}
 function bytesToB64(u8){var s="",c=0x8000;for(var i=0;i<u8.length;i+=c)s+=String.fromCharCode.apply(null,u8.subarray(i,i+c));return btoa(s)}
+function tipoDe(name){var e=extOf(name);return e==="pdf"?["PDF","📕"]:(e==="xlsx"||e==="xls")?["Excel","📊"]:["Word","📄"]}
+async function renderDoc(bytes,name,dv){
+  var ext=extOf(name);
+  if(ext==="pdf"){
+    var url=URL.createObjectURL(new Blob([bytes],{type:MIMES.pdf}));
+    dv.style.padding="0";dv.innerHTML='<iframe src="'+url+'" title="PDF" style="width:100%;height:75vh;border:0;border-radius:14px;background:#fff"></iframe><p class="src" style="padding:10px 14px;margin:0">Si no se ve el PDF en este dispositivo, usa «Descargar».</p>';
+  }else if(ext==="xlsx"||ext==="xls"){
+    try{
+      await loadXlsx();
+      var wb=window.XLSX.read(bytes,{type:"array"}),o="";
+      wb.SheetNames.forEach(function(n){
+        var t=window.XLSX.utils.sheet_to_html(wb.Sheets[n],{header:"",footer:""}).replace(/<\/?(html|head|body)[^>]*>/gi,"").replace(/<title>.*?<\/title>/i,"").replace(/<meta[^>]*>/gi,"");
+        o+='<h3 style="margin:14px 0 6px">'+esc(n)+'</h3><div style="overflow-x:auto">'+t+'</div>';
+      });
+      dv.innerHTML=o||'<p class="src">Documento vacío.</p>';
+    }catch(e){dv.innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar».</p>'}
+  }else{
+    try{await loadMammoth();var out=await window.mammoth.convertToHtml({arrayBuffer:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});dv.innerHTML=out.value||'<p class="src">Documento vacío.</p>'}
+    catch(e){dv.innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar».</p>'}
+  }
+}
 async function showNov(){
   var box=$("novbox");if(!box)return;
-  if(!NOV){box.innerHTML='<p class="empty">Todavía no hay ningún informe en este apartado.</p>';return}
+  if(!NOVLIST.length){box.innerHTML='<p class="empty">Todavía no hay ningún informe en este apartado.</p>';return}
   box.innerHTML='<p class="empty">Abriendo documento…</p>';
   try{
-    var bytes=await decNov(NOV),name=NOV.nombre||"Informe.docx",ext=extOf(name);
-    var tipo=ext==="pdf"?"PDF":(ext==="xlsx"||ext==="xls")?"Excel":"Word",ico=ext==="pdf"?"📕":(ext==="xlsx"||ext==="xls")?"📊":"📄";
-    var h='<div class="card novcard"><p class="when"><span>'+ico+' <b>'+esc(name)+'</b></span><span>Añadido '+esc(fmtT(NOV.t))+'</span></p><button class="gen" id="novdl">⬇ Descargar '+tipo+'</button></div><div class="docview" id="docview"></div>';
+    var m=NOVLIST[0],name=m.nombre||"Informe.docx",tp=tipoDe(name),bytes=await fetchDoc(m);
+    var h='<div class="card novcard"><p class="when"><span>'+tp[1]+' <b>'+esc(name)+'</b></span><span>Añadido '+esc(fmtT(m.t))+'</span></p><button class="gen" id="novdl">⬇ Descargar '+tp[0]+'</button></div><div class="docview" id="docview"></div>';
+    var rest=NOVLIST.slice(1);
+    if(rest.length)h+='<h3 style="font:700 19px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:22px 0 0">Informes anteriores</h3><div class="hist" id="novhist">'+rest.map(function(r,i){var t=tipoDe(r.nombre||"");return '<div class="card novcard" data-i="'+(i+1)+'"><p class="when"><span>'+t[1]+' <b>'+esc(r.nombre||"Informe")+'</b></span><span>'+esc(fmtT(r.t))+'</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="gen" data-nview="'+(i+1)+'">👁 Ver</button><button class="gen" data-ndl="'+(i+1)+'">⬇ Descargar</button></div><div class="docview" hidden></div></div>'}).join('')+'</div>';
     box.innerHTML=h;
     $("novdl").addEventListener("click",function(){saveNovFile(bytes,name)});
-    var dv=$("docview");
-    if(ext==="pdf"){
-      var url=URL.createObjectURL(new Blob([bytes],{type:MIMES.pdf}));
-      dv.style.padding="0";dv.innerHTML='<iframe src="'+url+'" title="PDF" style="width:100%;height:75vh;border:0;border-radius:14px;background:#fff"></iframe><p class="src" style="padding:10px 14px;margin:0">Si no se ve el PDF en este dispositivo, usa «Descargar PDF».</p>';
-    }else if(ext==="xlsx"||ext==="xls"){
-      try{
-        await loadXlsx();
-        var wb=window.XLSX.read(bytes,{type:"array"}),o="";
-        wb.SheetNames.forEach(function(n){
-          var t=window.XLSX.utils.sheet_to_html(wb.Sheets[n],{header:"",footer:""}).replace(/<\/?(html|head|body)[^>]*>/gi,"").replace(/<title>.*?<\/title>/i,"").replace(/<meta[^>]*>/gi,"");
-          o+='<h3 style="margin:14px 0 6px">'+esc(n)+'</h3><div style="overflow-x:auto">'+t+'</div>';
-        });
-        dv.innerHTML=o||'<p class="src">Documento vacío.</p>';
-      }catch(e){dv.innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar Excel».</p>'}
-    }else{
-      try{await loadMammoth();var out=await window.mammoth.convertToHtml({arrayBuffer:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});dv.innerHTML=out.value||'<p class="src">Documento vacío.</p>'}
-      catch(e){dv.innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar Word».</p>'}
-    }
+    await renderDoc(bytes,name,$("docview"));
   }catch(e){box.innerHTML='<p class="empty">No se pudo abrir el documento.</p>'}
 }
+document.addEventListener("click",async function(e){
+  var v=e.target.closest("[data-nview]"),d=e.target.closest("[data-ndl]");
+  if(!v&&!d)return;
+  var i=+(v||d).getAttribute(v?"data-nview":"data-ndl"),m=NOVLIST[i];if(!m)return;
+  var card=(v||d).closest(".card"),dv=card.querySelector(".docview");
+  try{
+    if(d){saveNovFile(await fetchDoc(m),m.nombre||"Informe");return}
+    if(!dv.hidden){dv.hidden=true;v.textContent="👁 Ver";return}
+    v.textContent="Abriendo…";
+    if(!dv.dataset.ok){await renderDoc(await fetchDoc(m),m.nombre||"",dv);dv.dataset.ok="1"}
+    dv.hidden=false;v.textContent="🙈 Ocultar";
+  }catch(err){if(v)v.textContent="👁 Ver";alert("No se pudo abrir el documento.")}
+});
 async function saveNovFile(bytes,name){
   var blob=new Blob([bytes],{type:MIMES[extOf(name)]||"application/octet-stream"});
   try{var dl=window.claude&&await window.claude.use("downloads");if(dl){await dl.save({filename:name,data:blob});return}}catch(e){}
@@ -535,13 +563,29 @@ async function encryptDoc(bytes,name){
   var ek=new Uint8Array(await crypto.subtle.encrypt({name:"RSA-OAEP"},pub,ak));
   return {t:new Date().toISOString(),nombre:name,ek:bytesToB64(ek),iv:bytesToB64(iv),ct:bytesToB64(ct)};
 }
-async function ghPut(token,obj){
-  var api="https://api.github.com/repos/"+REPO+"/contents/novedad.json",H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
-  var sha;var g=await fetch(api+"?ref=main",{headers:H,cache:"no-store"});
-  if(g.ok){sha=(await g.json()).sha}else if(g.status!==404)throw new Error("GET "+g.status);
-  var body={message:"Informe-novedad",branch:"main",content:btoa(unescape(encodeURIComponent(JSON.stringify(obj))))};if(sha)body.sha=sha;
+async function ghGet(token,path){
+  var api="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+  var g=await fetch(api+"?ref=main&t="+Date.now(),{headers:H,cache:"no-store"});
+  if(g.status===404)return null;if(!g.ok)throw new Error("GET "+g.status);
+  var j=await g.json();return {sha:j.sha,text:decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))))};
+}
+async function ghPutFile(token,path,text,msg,sha){
+  var api="https://api.github.com/repos/"+REPO+"/contents/"+path,H={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+  var body={message:msg,branch:"main",content:btoa(unescape(encodeURIComponent(text)))};if(sha)body.sha=sha;
   var p=await fetch(api,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},H),body:JSON.stringify(body)});
   if(!p.ok)throw new Error("PUT "+p.status);
+}
+async function ghAddDoc(token,obj){
+  var id=Date.now().toString(36);
+  await ghPutFile(token,"novedades/"+id+".json",JSON.stringify(obj),"Informe-novedad (documento)");
+  var entry={id:id,t:obj.t,nombre:obj.nombre,file:"novedades/"+id+".json"};
+  for(var k=0;k<3;k++){
+    var cur=await ghGet(token,"novedades/index.json"),list=[];
+    if(cur){try{list=JSON.parse(cur.text)}catch(e){}}
+    list=list.filter(function(x){return x.id!==id});list.unshift(entry);
+    try{await ghPutFile(token,"novedades/index.json",JSON.stringify(list),"Informe-novedad (índice)",cur&&cur.sha);return entry}
+    catch(e){if(k===2)throw e}
+  }
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-add]");
@@ -561,8 +605,8 @@ async function doAdd(){
   try{
     admMsg("Cifrando y subiendo…",true);
     var bytes=new Uint8Array(await f.arrayBuffer()),obj=await encryptDoc(bytes,f.name);
-    await ghPut(token,obj);
-    NOV=obj;$("admpass").value="";$("admpanel").hidden=true;showNov();
+    var ent=await ghAddDoc(token,obj);
+    DOCCACHE[ent.id]={meta:ent,bytes:bytes};await loadNov();$("admpass").value="";$("admpanel").hidden=true;showNov();
     admMsg("");
   }catch(e){admMsg("No se pudo guardar ("+(e&&e.message||"error")+"). Inténtalo de nuevo.")}
   $("admgo").disabled=false;
