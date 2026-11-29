@@ -299,7 +299,7 @@ function section(id){
   var s=SECCIONES.filter(function(x){return x.id===id})[0]; if(!s){home();return}
   if(id==="novedades"){
     $("main").innerHTML='<div class="bar"><button class="back" data-go="">← Volver</button><button class="gen" data-add="1" aria-label="Añadir informe">＋ Añadir</button></div>'+
-    '<div class="genp" id="admpanel" hidden><b>Añadir informe (solo administrador)</b><input type="password" id="admpass" placeholder="Clave de administrador" autocomplete="off"><input type="file" id="admfile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button id="admgo">Subir documento</button><small id="admmsg"></small></div><div id="novbox"></div>';
+    '<div class="genp" id="admpanel" hidden><b>Añadir informe (solo administrador)</b><small>Word (.docx), PDF o Excel (.xlsx, .xls)</small><input type="password" id="admpass" placeholder="Clave de administrador" autocomplete="off"><input type="file" id="admfile" accept=".docx,.pdf,.xlsx,.xls"><button id="admgo">Subir documento</button><small id="admmsg"></small></div><div id="novbox"></div>';
     window.scrollTo(0,0);showNov();return;
   }
   var o=SEC[id], h='<div class="bar"><button class="back" data-go="">← Volver</button>'+(o&&o.ultimo?'<button class="gen" data-gen="1">📄 Generar informe</button>':'')+'</div>';
@@ -474,22 +474,47 @@ function loadMammoth(){
     var s=document.createElement("script");s.src="mammoth.browser.min.js?v=1";s.onload=res;s.onerror=rej;document.head.appendChild(s);
   });
 }
+function loadXlsx(){
+  return new Promise(function(res,rej){
+    if(window.XLSX)return res();
+    var s=document.createElement("script");s.src="xlsx.full.min.js?v=1";s.onload=res;s.onerror=rej;document.head.appendChild(s);
+  });
+}
+var MIMES={docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pdf:"application/pdf",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",xls:"application/vnd.ms-excel"};
+function extOf(n){var m=/\.([a-z0-9]+)$/i.exec(n||"");return m?m[1].toLowerCase():"docx"}
 function bytesToB64(u8){var s="",c=0x8000;for(var i=0;i<u8.length;i+=c)s+=String.fromCharCode.apply(null,u8.subarray(i,i+c));return btoa(s)}
 async function showNov(){
   var box=$("novbox");if(!box)return;
   if(!NOV){box.innerHTML='<p class="empty">Todavía no hay ningún informe en este apartado.</p>';return}
   box.innerHTML='<p class="empty">Abriendo documento…</p>';
   try{
-    var bytes=await decNov(NOV),name=NOV.nombre||"Informe.docx";
-    var h='<div class="card novcard"><p class="when"><span>📄 <b>'+esc(name)+'</b></span><span>Añadido '+esc(fmtT(NOV.t))+'</span></p><button class="gen" id="novdl">⬇ Descargar Word</button></div><div class="docview" id="docview"></div>';
+    var bytes=await decNov(NOV),name=NOV.nombre||"Informe.docx",ext=extOf(name);
+    var tipo=ext==="pdf"?"PDF":(ext==="xlsx"||ext==="xls")?"Excel":"Word",ico=ext==="pdf"?"📕":(ext==="xlsx"||ext==="xls")?"📊":"📄";
+    var h='<div class="card novcard"><p class="when"><span>'+ico+' <b>'+esc(name)+'</b></span><span>Añadido '+esc(fmtT(NOV.t))+'</span></p><button class="gen" id="novdl">⬇ Descargar '+tipo+'</button></div><div class="docview" id="docview"></div>';
     box.innerHTML=h;
     $("novdl").addEventListener("click",function(){saveNovFile(bytes,name)});
-    try{await loadMammoth();var out=await window.mammoth.convertToHtml({arrayBuffer:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});$("docview").innerHTML=out.value||'<p class="src">Documento vacío.</p>'}
-    catch(e){$("docview").innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar Word».</p>'}
+    var dv=$("docview");
+    if(ext==="pdf"){
+      var url=URL.createObjectURL(new Blob([bytes],{type:MIMES.pdf}));
+      dv.style.padding="0";dv.innerHTML='<iframe src="'+url+'" title="PDF" style="width:100%;height:75vh;border:0;border-radius:14px;background:#fff"></iframe><p class="src" style="padding:10px 14px;margin:0">Si no se ve el PDF en este dispositivo, usa «Descargar PDF».</p>';
+    }else if(ext==="xlsx"||ext==="xls"){
+      try{
+        await loadXlsx();
+        var wb=window.XLSX.read(bytes,{type:"array"}),o="";
+        wb.SheetNames.forEach(function(n){
+          var t=window.XLSX.utils.sheet_to_html(wb.Sheets[n],{header:"",footer:""}).replace(/<\/?(html|head|body)[^>]*>/gi,"").replace(/<title>.*?<\/title>/i,"").replace(/<meta[^>]*>/gi,"");
+          o+='<h3 style="margin:14px 0 6px">'+esc(n)+'</h3><div style="overflow-x:auto">'+t+'</div>';
+        });
+        dv.innerHTML=o||'<p class="src">Documento vacío.</p>';
+      }catch(e){dv.innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar Excel».</p>'}
+    }else{
+      try{await loadMammoth();var out=await window.mammoth.convertToHtml({arrayBuffer:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)});dv.innerHTML=out.value||'<p class="src">Documento vacío.</p>'}
+      catch(e){dv.innerHTML='<p class="src">No se puede mostrar la vista previa; usa «Descargar Word».</p>'}
+    }
   }catch(e){box.innerHTML='<p class="empty">No se pudo abrir el documento.</p>'}
 }
 async function saveNovFile(bytes,name){
-  var blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  var blob=new Blob([bytes],{type:MIMES[extOf(name)]||"application/octet-stream"});
   try{var dl=window.claude&&await window.claude.use("downloads");if(dl){await dl.save({filename:name,data:blob});return}}catch(e){}
   try{var f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);
@@ -527,8 +552,8 @@ document.addEventListener("click",function(e){
 async function doAdd(){
   var pass=$("admpass").value,f=$("admfile").files[0];
   if(!pass){admMsg("Escribe la clave de administrador.");return}
-  if(!f){admMsg("Elige el documento Word (.docx).");return}
-  if(!/\.docx$/i.test(f.name)){admMsg("Solo se admiten archivos .docx.");return}
+  if(!f){admMsg("Elige el documento (Word, PDF o Excel).");return}
+  if(!/\.(docx|pdf|xlsx|xls)$/i.test(f.name)){admMsg("Solo se admiten Word (.docx), PDF y Excel (.xlsx, .xls).");return}
   if(f.size>20*1024*1024){admMsg("El archivo es demasiado grande (máx. 20 MB).");return}
   $("admgo").disabled=true;admMsg("Comprobando clave…",true);
   var token;
