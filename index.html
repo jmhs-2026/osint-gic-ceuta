@@ -36,6 +36,12 @@ button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
 
+/* Imágenes de publicaciones */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:10px 0 6px;align-items:start}
+.fotos figure{margin:0}
+.fotos img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--surface2)}
+.fotos figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+
 /* Bloqueo */
 #lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;text-align:center;
   background:radial-gradient(120% 70% at 50% 0%,#12305f 0%,var(--bg) 62%)}
@@ -199,12 +205,43 @@ function chip(n){n=n||"sin-datos";return '<span class="chip n-'+esc(n)+'">'+esc(
 function list(items,fn){return '<ul>'+items.map(function(x){return '<li>'+fn(x)+'</li>'}).join('')+'</ul>'}
 function lnk(u,t){u=url(u);return u?' <a href="'+u+'" target="_blank" rel="noopener noreferrer">'+esc(t||"Abrir enlace")+'</a>':''}
 
+/* Imágenes de las publicaciones: ficheros cifrados en img/; la clave va dentro del informe */
+var BLOBS={}, IMGOBS=null;
+function fotos(l){
+  if(!l||!l.length)return '';
+  var h=l.map(function(m){
+    if(!m||!/^img\/[a-z]+\/[a-f0-9]+\.bin$/.test(m.f||""))return '';
+    return '<figure><img data-f="'+m.f+'" data-k="'+esc(m.k)+'" data-iv="'+esc(m.iv)+'" alt="'+esc(m.pie||"Imagen de la publicación")+'"'+(m.w>0&&m.h>0?' style="aspect-ratio:'+(m.w|0)+'/'+(m.h|0)+';max-width:'+(m.w|0)+'px"':'')+'>'+(m.pie?'<figcaption>'+esc(m.pie)+'</figcaption>':'')+'</figure>';
+  }).join('');
+  return h?'<div class="fotos">'+h+'</div>':'';
+}
+async function loadImg(el){
+  var f=el.getAttribute("data-f"), fig=el.closest("figure");
+  try{
+    if(!BLOBS[f])BLOBS[f]=(async function(){
+      var r=await fetch(f);if(!r.ok)throw new Error(r.status);
+      var k=await crypto.subtle.importKey("raw",b64(el.getAttribute("data-k")),"AES-GCM",false,["decrypt"]);
+      var p=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(el.getAttribute("data-iv"))},k,await r.arrayBuffer());
+      return URL.createObjectURL(new Blob([p],{type:"image/jpeg"}));
+    })();
+    el.src=await BLOBS[f];
+  }catch(e){delete BLOBS[f];if(fig&&!fig.querySelector(".ko"))fig.insertAdjacentHTML("beforeend",'<p class="src ko">No se pudo cargar la imagen. Vuelve a abrir el apartado en unos minutos.</p>')}
+}
+function watchImgs(){
+  if(IMGOBS)IMGOBS.disconnect();
+  var l=$("main").querySelectorAll("img[data-f]");
+  if(!("IntersectionObserver" in window)){l.forEach(loadImg);return}
+  IMGOBS=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){IMGOBS.unobserve(e.target);loadImg(e.target)}})},{rootMargin:"300px"});
+  l.forEach(function(i){IMGOBS.observe(i)});
+}
+function dropImgs(){Object.keys(BLOBS).forEach(function(f){BLOBS[f].then(URL.revokeObjectURL,function(){})});BLOBS={}}
+
 function renderReport(r){
   var h='<article class="rep"><h2>'+esc(r.titulo||"Informe")+'</h2><p class="when">'+chip(r.nivel)+'<span>'+esc(r.actualizadoTexto||"")+'</span></p>';
   if(r.estado&&r.estado.length)h+='<div class="card">'+list(r.estado,function(x){return esc(x)})+'</div>';
   if(r.interes&&r.interes.length)h+='<div class="card"><h3>Interés</h3>'+list(r.interes,function(x){
     if(typeof x==="string")return esc(x);
-    return (x.medio?'<b>'+esc(x.medio)+'</b>':'')+(x.fecha?' ('+esc(x.fecha)+')':'')+': '+esc(x.texto||"")+(x.verificado===false?' <span class="tag nv">no verificado</span>':'')+lnk(x.url,"Ver publicación");
+    return (x.medio?'<b>'+esc(x.medio)+'</b>':'')+(x.fecha?' ('+esc(x.fecha)+')':'')+': '+esc(x.texto||"")+(x.verificado===false?' <span class="tag nv">no verificado</span>':'')+lnk(x.url,"Ver publicación")+fotos(x.imagenes);
   })+'</div>';
   if(r.grupos&&r.grupos.length)h+=renderGrupos(r.grupos);
   if(r.invitaciones&&r.invitaciones.length)h+='<div class="card"><h3>Enlaces de invitación</h3>'+list(r.invitaciones,function(x){
@@ -262,7 +299,7 @@ function section(id){
       return '<details><summary><span>'+esc(r.titulo||"Informe")+'</span><span>'+chip(r.nivel)+'</span></summary><div>'+renderReport(r)+'</div></details>';
     }).join('')+'</div>';
   }
-  $("main").innerHTML=h; window.scrollTo(0,0);
+  $("main").innerHTML=h; window.scrollTo(0,0); watchImgs();
 }
 function route(){var id=(location.hash||"").replace("#","");id?section(id):home()}
 document.addEventListener("click",function(e){
@@ -472,7 +509,7 @@ async function doAdd(){
   $("admgo").disabled=false;
 }
 
-function lock(){forget();KEY=null;SEC={};$("app").hidden=true;$("lock").hidden=false;$("code").value="";$("code").type="password";$("eye-on").hidden=false;$("eye-off").hidden=true;$("eye").setAttribute("aria-pressed","false");$("err").textContent=""}
+function lock(){forget();KEY=null;SEC={};dropImgs();$("main").innerHTML="";$("app").hidden=true;$("lock").hidden=false;$("code").value="";$("code").type="password";$("eye-on").hidden=false;$("eye-off").hidden=true;$("eye").setAttribute("aria-pressed","false");$("err").textContent=""}
 var RAW=null,LAST="";
 async function show(raw){RAW=raw;await decryptAll(raw);await loadNov();$("lock").hidden=true;$("app").hidden=false;route();pushState()}
 
