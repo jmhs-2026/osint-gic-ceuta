@@ -704,12 +704,13 @@ async function checkVer(){
     var j=await r.json();if(!j||String(j.v)===APPV)return;
     VERSHOWN=true;
     var d=document.createElement("div");d.setAttribute("role","alert");
-    d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3141b;color:#fff;padding:12px 14px;font:700 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.5)";
+    d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99999;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#b3141b;color:#fff;padding:12px 14px;font:700 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 -2px 12px rgba(0,0,0,.5)";
     d.innerHTML='\u26A0\uFE0F ATENCI\u00D3N POR CAMBIOS EN LA APP, SE REQUIERE QUE CIERRE Y VUELVA A ACCEDER PARA ACTUALIZACI\u00D3N'+(j.motivo?' ('+esc(String(j.motivo).toUpperCase())+')':'')+'<br><button id="verbtn" style="margin-top:8px;padding:8px 16px;border:0;border-radius:6px;font:700 13px system-ui;background:#fff;color:#b3141b">Actualizar ahora</button>';
     document.body.appendChild(d);
-    $("verbtn").addEventListener("click",async function(){
-      try{if(navigator.serviceWorker){var rg=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rg.length;i++)await rg[i].unregister()}if(window.caches){var ks=await caches.keys();for(var k=0;k<ks.length;k++)await caches.delete(ks[k])}}catch(e){}
-      location.reload();
+    $("verbtn").addEventListener("click",function(){
+      var go=function(){var u=location.pathname+"?v="+Date.now()+location.hash;location.replace(u)};
+      var t=setTimeout(go,1500);
+      (async function(){try{if(navigator.serviceWorker){var rg=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rg.length;i++)await rg[i].unregister()}if(window.caches){var ks=await caches.keys();for(var k=0;k<ks.length;k++)await caches.delete(ks[k])}}catch(e){}clearTimeout(t);go()})();
     });
   }catch(e){}
 }
