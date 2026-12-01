@@ -302,7 +302,9 @@ function home(){
   $("main").innerHTML=h+'</div>';
 }
 function section(id){
-  var s=SECCIONES.filter(function(x){return x.id===id})[0]; if(!s){home();return}
+  var s=SECCIONES.filter(function(x){return x.id===id})[0],esH=false;
+  if(!s){s=HIST.filter(function(x){return x.id===id})[0];esH=!!s}
+  if(!s){home();return}
   if(id==="novedades"){
     $("main").innerHTML='<div class="bar"><button class="back" data-go="">← Volver</button><button class="gen" data-add="1" aria-label="Añadir informe">＋ Añadir</button></div>'+
     '<div class="genp" id="admpanel" hidden><b>Añadir informe (solo administrador)</b><small>Word (.docx), PDF o Excel (.xlsx, .xls)</small><input type="password" id="admpass" placeholder="Clave de administrador" autocomplete="off"><input type="file" id="admfile" accept=".docx,.pdf,.xlsx,.xls"><button id="admgo">Subir documento</button><small id="admmsg"></small></div><div id="novbox"></div>';
@@ -311,12 +313,13 @@ function section(id){
   if(id==="historico"){
     var hh='<div class="bar"><button class="back" data-go="">← Volver</button></div><h3 style="font:700 19px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:6px 0 0">Seguimientos cesados</h3><div class="hist">';
     HIST.forEach(function(g){
-      var q=SEC[g.id],all=q?[q.ultimo].concat(q.historial||[]):[];
-      hh+='<details><summary><span>'+esc(g.nombre)+'</span><span>Cesado el '+esc(g.cese)+'</span></summary><div>'+(all.length?all.map(function(r){return '<details><summary><span>'+esc(r.titulo||"Informe")+'</span><span>'+chip(r.nivel)+'</span></summary><div>'+renderReport(r)+'</div></details>'}).join(''):'<p class="empty">Sin informes archivados.</p>')+'</div></details>';
+      var q=SEC[g.id],n=q?1+(q.historial||[]).length:0;
+      hh+='<button class="tile" data-go="'+g.id+'" style="margin-top:12px"><span class="meta"><b>📁 '+esc(g.nombre)+'</b><small>Cesado el '+esc(g.cese)+' · '+n+' informe'+(n===1?'':'s')+'</small></span></button>';
     });
-    $("main").innerHTML=hh+'</div>';window.scrollTo(0,0);watchImgs();return;
+    $("main").innerHTML=hh+'</div>';window.scrollTo(0,0);return;
   }
-  var o=SEC[id], h='<div class="bar"><button class="back" data-go="">← Volver</button>'+(o&&o.ultimo?'<button class="gen" data-gen="1">📄 Generar informe</button>':'')+'</div>';
+  var o=SEC[id], h='<div class="bar"><button class="back" data-go="'+(esH?'historico':'')+'">← Volver</button>'+(o&&o.ultimo?'<button class="gen" data-gen="1">📄 Generar informe</button>':'')+'</div>';
+  if(esH)h+='<h3 style="font:700 19px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:6px 0 0">'+esc(s.nombre)+' · cesado el '+esc(s.cese)+'</h3>';
   if(o&&o.ultimo)h+='<div class="genp" id="genpanel" hidden><b>¿Qué documento quieres generar?</b><button data-doc="'+id+':todos">Resumen de todos los barridos</button><button data-doc="'+id+':ultimo">Resumen del último barrido</button></div>';
   if(!o||!o.ultimo)h+='<p class="empty">Todavía no hay informes publicados en este apartado.</p>';
   else{
@@ -436,7 +439,7 @@ function buildDocx(reps,titulo,imgs){
   ].concat(media.map(function(g){return {n:"word/media/image"+g.n+".jpg",d:g.data}})));
 }
 async function genInforme(id,modo){
-  var s=SECCIONES.filter(function(x){return x.id===id})[0],o=SEC[id];if(!o||!o.ultimo)return;
+  var s=SECCIONES.concat(HIST).filter(function(x){return x.id===id})[0],o=SEC[id];if(!o||!o.ultimo)return;
   var all=[o.ultimo].concat(o.historial||[]);
   var reps=modo==="ultimo"?[o.ultimo]:all.slice().reverse();
   var titulo=(modo==="ultimo"?"Último barrido · ":"Resumen de todos los barridos · ")+s.nombre;

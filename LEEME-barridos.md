@@ -10,3 +10,4 @@ Al publicar: `git add data.json img`.
 
 ## Seguimientos cesados (Histórico)
 Al cesar un seguimiento: renombrar `sections.<apartado>` a `hist_<apartado>` en data.json, quitarlo de `SECCIONES` y añadirlo a `HIST` en index.html (nombre y fecha de cese), dar de baja su tarea programada. Se muestra en el apartado «HISTÓRICO · Seguimientos cesados», siempre tras Informe-novedad.
+En el Histórico cada seguimiento cesado es una carpeta que se abre y se ve igual que cuando estaba activo (último informe + «Informes anteriores»).
