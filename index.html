@@ -164,7 +164,7 @@ var SECCIONES=[
 ];
 /* Seguimientos cesados (datos en data.json, clave = id). Al cesar uno: mover sections.<x> a hist_<x> y añadirlo aquí. */
 var HIST=[
-  {id:"hist_ordenpublico",nombre:"Orden público · Elecciones 29N · Seguimiento de posibles alteraciones",cese:"01/12/2026"}
+  {id:"hist_ordenpublico",nombre:"Orden público · Elecciones 29N · Seguimiento de posibles alteraciones",cese:"01/12/2026",img:"t-ordenpublico.webp?v=1"}
 ];
 var NIVEL={"sin-datos":"Sin datos","sin-novedad":"Sin novedad","atencion":"Atención","alerta":"Alerta"};
 var $=function(i){return document.getElementById(i)};
@@ -314,12 +314,12 @@ function section(id){
     var hh='<div class="bar"><button class="back" data-go="">← Volver</button></div><h3 style="font:700 19px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:6px 0 0">Seguimientos cesados</h3><div class="hist">';
     HIST.forEach(function(g){
       var q=SEC[g.id],n=q?1+(q.historial||[]).length:0;
-      hh+='<button class="tile" data-go="'+g.id+'" style="margin-top:12px"><span class="meta"><b>📁 '+esc(g.nombre)+'</b><small>Cesado el '+esc(g.cese)+' · '+n+' informe'+(n===1?'':'s')+'</small></span></button>';
+      hh+='<button class="tile" data-go="'+g.id+'" style="margin-top:12px;display:flex;align-items:center;gap:14px;text-align:left"><img src="'+g.img+'" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:8px;flex:none"><span class="meta"><b>📁 '+esc(g.nombre)+'</b><small>Cesado el '+esc(g.cese)+' · '+n+' informe'+(n===1?'':'s')+'</small></span></button>';
     });
     $("main").innerHTML=hh+'</div>';window.scrollTo(0,0);return;
   }
   var o=SEC[id], h='<div class="bar"><button class="back" data-go="'+(esH?'historico':'')+'">← Volver</button>'+(o&&o.ultimo?'<button class="gen" data-gen="1">📄 Generar informe</button>':'')+'</div>';
-  if(esH)h+='<h3 style="font:700 19px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:6px 0 0">'+esc(s.nombre)+' · cesado el '+esc(s.cese)+'</h3>';
+  if(esH)h+='<div style="display:flex;align-items:center;gap:12px;margin:6px 0 0"><img src="'+s.img+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><h3 style="font:700 19px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0">'+esc(s.nombre)+' · cesado el '+esc(s.cese)+'</h3></div>';
   if(o&&o.ultimo)h+='<div class="genp" id="genpanel" hidden><b>¿Qué documento quieres generar?</b><button data-doc="'+id+':todos">Resumen de todos los barridos</button><button data-doc="'+id+':ultimo">Resumen del último barrido</button></div>';
   if(!o||!o.ultimo)h+='<p class="empty">Todavía no hay informes publicados en este apartado.</p>';
   else{
