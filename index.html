@@ -159,8 +159,12 @@ var SECCIONES=[
   {id:"inmigracion",nombre:"Inmigración · Valla de Ceuta",img:"t-inmigracion.webp?v=1",alt:"Inmigración, valla de Ceuta. Acceder"},
   {id:"amenazas",nombre:"Amenazas · Seguimiento, análisis y alertas",img:"t-amenazas.webp?v=1",alt:"Amenazas. Acceder"},
   {id:"paloma",nombre:"Seguimiento web · Ultras Siempre Paloma · SP06 · Ceuta",img:"t-paloma.webp?v=1",alt:"Ultras Siempre Paloma, seguimiento web. Acceder"},
-  {id:"ordenpublico",nombre:"Orden público · Elecciones 29N · Seguimiento de posibles alteraciones",img:"t-ordenpublico.webp?v=1",alt:"Seguimiento de posibles alteraciones del orden público. Acceder"},
-  {id:"novedades",nombre:"Informe-novedad",img:"t-novedades.webp?v=1",alt:"Informes y novedades. Acceder"}
+  {id:"novedades",nombre:"Informe-novedad",img:"t-novedades.webp?v=1",alt:"Informes y novedades. Acceder"},
+  {id:"historico",nombre:"HISTÓRICO · Seguimientos cesados",img:"t-historico.webp?v=1",alt:"Histórico de seguimientos cesados. Acceder"}
+];
+/* Seguimientos cesados (datos en data.json, clave = id). Al cesar uno: mover sections.<x> a hist_<x> y añadirlo aquí. */
+var HIST=[
+  {id:"hist_ordenpublico",nombre:"Orden público · Elecciones 29N · Seguimiento de posibles alteraciones",cese:"01/12/2026"}
 ];
 var NIVEL={"sin-datos":"Sin datos","sin-novedad":"Sin novedad","atencion":"Atención","alerta":"Alerta"};
 var $=function(i){return document.getElementById(i)};
@@ -184,8 +188,9 @@ async function openWithCode(code){
 async function decryptAll(raw){
   KEY=await crypto.subtle.importKey("pkcs8",raw,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);
   SEC={};
-  for(var i=0;i<SECCIONES.length;i++){
-    var id=SECCIONES[i].id, items=(DATA.sections&&DATA.sections[id])||[], out=[];
+  var IDS=SECCIONES.map(function(x){return x.id}).concat(HIST.map(function(x){return x.id}));
+  for(var i=0;i<IDS.length;i++){
+    var id=IDS[i], items=(DATA.sections&&DATA.sections[id])||[], out=[];
     for(var j=0;j<items.length;j++){
       try{
         var ak=await crypto.subtle.decrypt({name:"RSA-OAEP"},KEY,b64(items[j].ek));
@@ -290,6 +295,7 @@ function home(){
   var h='<div class="hello"><h2>Barridos activos</h2><p>Toca un apartado para ver el último informe.</p></div><div class="tiles">';
   SECCIONES.forEach(function(s){
     var o=SEC[s.id], r=o&&o.ultimo;
+    if(s.id==="historico"){h+='<button class="tile" data-go="historico"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta"><small>'+HIST.length+' seguimiento'+(HIST.length===1?'':'s')+' cesado'+(HIST.length===1?'':'s')+'</small></span></button>';return}
     if(s.id==="novedades"){h+='<button class="tile" data-go="novedades"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta"><small>'+(NOV?'Último informe: '+esc(fmtT(NOV.t)):'Aún sin informes')+'</small></span></button>';return}
     h+='<button class="tile" data-go="'+s.id+'"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta">'+chip(r&&r.nivel)+'<small>'+(r?'Actualizado '+esc(r.actualizadoTexto||""):'Aún sin informes')+'</small></span></button>';
   });
@@ -301,6 +307,14 @@ function section(id){
     $("main").innerHTML='<div class="bar"><button class="back" data-go="">← Volver</button><button class="gen" data-add="1" aria-label="Añadir informe">＋ Añadir</button></div>'+
     '<div class="genp" id="admpanel" hidden><b>Añadir informe (solo administrador)</b><small>Word (.docx), PDF o Excel (.xlsx, .xls)</small><input type="password" id="admpass" placeholder="Clave de administrador" autocomplete="off"><input type="file" id="admfile" accept=".docx,.pdf,.xlsx,.xls"><button id="admgo">Subir documento</button><small id="admmsg"></small></div><div id="novbox"></div>';
     window.scrollTo(0,0);showNov();return;
+  }
+  if(id==="historico"){
+    var hh='<div class="bar"><button class="back" data-go="">← Volver</button></div><h3 style="font:700 19px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:6px 0 0">Seguimientos cesados</h3><div class="hist">';
+    HIST.forEach(function(g){
+      var q=SEC[g.id],all=q?[q.ultimo].concat(q.historial||[]):[];
+      hh+='<details><summary><span>'+esc(g.nombre)+'</span><span>Cesado el '+esc(g.cese)+'</span></summary><div>'+(all.length?all.map(function(r){return '<details><summary><span>'+esc(r.titulo||"Informe")+'</span><span>'+chip(r.nivel)+'</span></summary><div>'+renderReport(r)+'</div></details>'}).join(''):'<p class="empty">Sin informes archivados.</p>')+'</div></details>';
+    });
+    $("main").innerHTML=hh+'</div>';window.scrollTo(0,0);watchImgs();return;
   }
   var o=SEC[id], h='<div class="bar"><button class="back" data-go="">← Volver</button>'+(o&&o.ultimo?'<button class="gen" data-gen="1">📄 Generar informe</button>':'')+'</div>';
   if(o&&o.ultimo)h+='<div class="genp" id="genpanel" hidden><b>¿Qué documento quieres generar?</b><button data-doc="'+id+':todos">Resumen de todos los barridos</button><button data-doc="'+id+':ultimo">Resumen del último barrido</button></div>';
