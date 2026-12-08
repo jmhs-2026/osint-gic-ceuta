@@ -120,6 +120,37 @@ footer{max-width:980px;margin:0 auto;padding:10px 16px 30px;color:var(--muted);f
 .novcard .when{overflow-wrap:anywhere}.novcard{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .genp input{padding:12px;border-radius:10px;border:1px solid var(--line);background:#0a1628;color:var(--ink);font-size:16px}
 .genp small{min-height:1.2em}
+
+/* Informe — modelo visual (igual que el Word): cabecera, tarjetas de color, bandas numeradas, fichas */
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;margin:8px 0 12px;background:linear-gradient(105deg,#12284c 0%,#1a3a70 62%,var(--lv,#4a5b78) 160%);border:1px solid var(--line);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:var(--lv,#4a5b78);opacity:.22}
+.hero .k{font:700 12px var(--f-body);letter-spacing:.18em;color:#f5c26b;text-transform:uppercase}
+.hero h2{margin:4px 0 6px;font:700 clamp(24px,6vw,34px)/1.08 var(--f-display);letter-spacing:.03em;text-transform:none;color:#fff}
+.hero .m{font-size:13px;color:#c9d6ee}.hero .m b{color:#fff}
+.hero .lv{position:relative;z-index:1;text-align:center;min-width:112px;padding:10px 14px;border-radius:14px;background:var(--lv,#4a5b78);color:#fff;box-shadow:0 6px 18px #0006}
+.hero .lv small{display:block;font:700 10px var(--f-body);letter-spacing:.16em;opacity:.9}
+.hero .lv b{font:700 24px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.lv-sin-novedad{--lv:#2e8b57}.lv-atencion{--lv:#d9922b}.lv-alerta{--lv:#c0392b}.lv-sin-datos{--lv:#5b6573}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 6px}
+.kpi{border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.kpi .t{padding:6px 10px;font:700 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--c,#12284c)}
+.kpi .v{padding:8px 10px 2px;font:700 30px/1 var(--f-display);color:var(--c,#fff)}
+.kpi .s{padding:0 10px 9px;font-size:12px;color:var(--muted)}
+.band{display:flex;align-items:stretch;margin:20px 0 8px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0005}
+.band .n{background:#d9922b;color:#1a1400;font:700 20px var(--f-display);padding:6px 14px;display:grid;place-items:center}
+.band .h{flex:1;background:#12284c;color:#fff;font:700 17px var(--f-display);letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--line);border-left:0}
+.estado{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--lv,#4a5b78);border-radius:12px;padding:12px 14px}
+.estado ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.ficha{margin:10px 0;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.ficha>.fh{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--c,#d9922b);color:#fff;font:700 14px var(--f-body)}
+.ficha>.fh .no{display:grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:#0003;font:700 14px var(--f-body)}
+.ficha>.fh .md{flex:1;min-width:0;overflow-wrap:anywhere}
+.ficha>.fh .st{font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;background:#0003;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.ficha>.fb{padding:10px 14px 12px}
+.ficha>.fb p{margin:0 0 6px}
+.ficha.v{--c:#2e8b57}.ficha.nv{--c:#c27a12}
+.card.sec{border-top:4px solid #2d6cdf}
+.card.sec h3{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -255,23 +286,36 @@ function watchImgs(){
 }
 function dropImgs(){Object.keys(BLOBS).forEach(function(f){URL.revokeObjectURL(BLOBS[f])});BLOBS={};BYTES={}}
 
+function band(n,t){return '<div class="band"><span class="n">'+n+'</span><span class="h">'+esc(t)+'</span></div>'}
+function kpi(t,v,sb,c){return '<div class="kpi" style="--c:'+c+'"><div class="t">'+esc(t)+'</div><div class="v">'+esc(String(v))+'</div><div class="s">'+esc(sb)+'</div></div>'}
 function renderReport(r){
-  var h='<article class="rep"><h2>'+esc(r.titulo||"Informe")+'</h2><p class="when">'+chip(r.nivel)+'<span>'+esc(r.actualizadoTexto||"")+'</span></p>';
-  if(r.estado&&r.estado.length)h+='<div class="card">'+list(r.estado,function(x){return esc(x)})+'</div>';
-  if(r.interes&&r.interes.length)h+='<div class="card"><h3>Interés</h3>'+list(r.interes,function(x){
-    if(typeof x==="string")return esc(x);
-    return (x.medio?'<b>'+esc(x.medio)+'</b>':'')+(x.fecha?' ('+esc(x.fecha)+')':'')+': '+esc(x.texto||"")+(x.verificado===false?' <span class="tag nv">no verificado</span>':'')+lnk(x.url,"Ver publicación")+fotos(x.imagenes);
-  })+'</div>';
-  if(r.grupos&&r.grupos.length)h+=renderGrupos(r.grupos);
-  if(r.invitaciones&&r.invitaciones.length)h+='<div class="card"><h3>Enlaces de invitación</h3>'+list(r.invitaciones,function(x){
+  var lvl=r.nivel||"sin-datos", it=(r.interes||[]).filter(function(x){return x&&typeof x==="object"}), nv=it.filter(function(x){return x.verificado===false}).length, ok=it.length-nv, n=0;
+  var h='<article class="rep lv-'+esc(lvl)+'">'+
+    '<div class="hero"><div><div class="k">OSINT CEUTA · Seguimiento</div><h2>'+esc(r.titulo||"Informe")+'</h2><div class="m">Último barrido: <b>'+esc(r.actualizadoTexto||"")+'</b>'+(r.periodo?' · Periodo: <b>'+esc(r.periodo)+'</b>':'')+'</div></div>'+
+    '<div class="lv"><small>NIVEL DEL BARRIDO</small><b>'+esc(NIVEL[lvl]||lvl)+'</b></div></div>'+
+    '<div class="kpis">'+kpi("Nivel",NIVEL[lvl]||lvl,"del último barrido",lvl==="alerta"?"#c0392b":lvl==="atencion"?"#d9922b":lvl==="sin-novedad"?"#2e8b57":"#5b6573")+
+    kpi("Puntos de interés",(r.interes||[]).length,"detectados en el periodo","#2d6cdf")+
+    kpi("Verificados",ok,"con fuente o confirmación","#2e8b57")+
+    kpi("No verificados",nv,"pendientes de corroborar","#d9922b")+'</div>';
+  if(r.estado&&r.estado.length){h+=band(++n,"Estado del seguimiento")+'<div class="estado">'+list(r.estado,function(x){return esc(x)})+'</div>'}
+  if(it.length||(r.interes||[]).length){
+    h+=band(++n,"Puntos de interés");
+    (r.interes||[]).forEach(function(x,i){
+      if(typeof x==="string"){h+='<div class="ficha nv"><div class="fb"><p>'+esc(x)+'</p></div></div>';return}
+      var v=x.verificado!==false;
+      h+='<div class="ficha '+(v?'v':'nv')+'"><div class="fh"><span class="no">'+(i+1)+'</span><span class="md">'+esc(x.medio||"")+(x.fecha?' · '+esc(x.fecha):'')+'</span><span class="st">'+(v?'verificado':'no verificado')+'</span></div><div class="fb"><p>'+esc(x.texto||"")+'</p>'+lnk(x.url,"Ver publicación")+fotos(x.imagenes)+'</div></div>';
+    });
+  }
+  if(r.grupos&&r.grupos.length)h+=band(++n,"Mensajes de los grupos")+renderGrupos(r.grupos);
+  if(r.invitaciones&&r.invitaciones.length)h+=band(++n,"Enlaces de invitación")+'<div class="card sec">'+list(r.invitaciones,function(x){
     return esc((x.grupo||"")+(x.autor?' · '+x.autor:'')+(x.fecha?' · '+x.fecha:''))+'<br><span class="src">'+esc(x.enlace||"")+'</span>';
   })+'</div>';
-  if(r.entorno&&r.entorno.length)h+='<div class="card"><h3>Entorno más próximo (Ceuta)</h3>'+list(r.entorno,function(x){
+  if(r.entorno&&r.entorno.length)h+=band(++n,"Entorno más próximo (Ceuta)")+'<div class="card sec">'+list(r.entorno,function(x){
     if(typeof x==="string")return esc(x);
     return (x.antecedente?'<span class="tag ant">Antecedente'+(x.fecha?' '+esc(x.fecha):'')+'</span>':'')+esc(x.texto||"")+lnk(x.url,"Ver");
   })+'</div>';
-  if(r.notas&&r.notas.length)h+='<div class="card"><h3>Notas</h3>'+list(r.notas,function(x){return esc(x)})+'</div>';
-  if(r.fuentes&&r.fuentes.length)h+='<div class="card"><h3>Fuentes</h3>'+list(r.fuentes,function(x){
+  if(r.notas&&r.notas.length)h+=band(++n,"Notas")+'<div class="card sec">'+list(r.notas,function(x){return esc(x)})+'</div>';
+  if(r.fuentes&&r.fuentes.length)h+=band(++n,"Fuentes")+'<div class="card sec">'+list(r.fuentes,function(x){
     if(typeof x==="string")return /^https?:/i.test(x)?'<a href="'+url(x)+'" target="_blank" rel="noopener noreferrer">'+esc(x)+'</a>':esc(x);
     return esc(x.texto||"")+lnk(x.url,"Abrir");
   })+'</div>';
@@ -696,7 +740,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)refr
 window.addEventListener("focus",refresh);
 setInterval(refresh,120000);
 /* Aviso de nueva versión: si version.json cambia respecto a esta página, pide cerrar y volver a entrar */
-var APPV="12",VERSHOWN=false;
+var APPV="13",VERSHOWN=false;
 async function checkVer(){
   if(VERSHOWN)return;
   try{
