@@ -1,6 +1,6 @@
 # Publicación de barridos (uso interno)
 Las tareas programadas añaden cada informe cifrado con `python3 osint_pub.py data.json <apartado> informe.json`.
-Apartados activos: inmigracion, amenazas, paloma, marruecos. (`novedades` se gestiona desde el «+» de la app.)
+Apartados activos: inmigracion, amenazas, paloma, marruecos, ceutaunida. (`novedades` se gestiona desde el «+» de la app.)
 Solo se usa la clave pública que figura en data.json; no hay secretos en este repositorio.
 
 ## Imágenes de publicaciones de interés
