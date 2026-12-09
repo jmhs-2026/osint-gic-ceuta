@@ -421,66 +421,117 @@ function wimg(g,pie){
     '<pic:nvPicPr><pic:cNvPr id="'+n+'" name="image'+n+'.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg'+n+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'+
     '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
 }
-function reportDocx(r,first,imgs){
-  var x=[],t=(r.titulo||"INFORME").toUpperCase();
-  x.push(wp(t,{b:1,sz:28,af:160,pb:!first}));
-  (r.estado||[]).forEach(function(e){x.push(wb(typeof e==="string"?e:(e.texto||"")))});
-  if(r.interes&&r.interes.length){
-    x.push(wp("INTERÉS:",{b:1,bf:160,af:80}));
-    r.interes.forEach(function(i){
-      if(typeof i==="string"){x.push(wb(i));return}
-      var s=[i.medio,i.fecha].filter(Boolean).join(", ");
-      x.push(wb((s?s+": ":"")+(i.texto||"")+(i.verificado===false?" (no verificado)":"")));
-      if(i.url)x.push(wp(i.url,{ind:283,af:60,sz:18,c:"1F4E9E"}));
-      (i.imagenes||[]).forEach(function(m){
-        if(!m)return;var g=imgs&&imgs[m.f];
-        if(g){x.push(wimg(g,m.pie||"Imagen de la publicación"));if(m.pie)x.push(wp(m.pie,{ind:283,af:120,sz:18,i:1,c:"555555"}))}
-        else x.push(wp("(Imagen no disponible"+(m.pie?": "+m.pie:"")+")",{ind:283,af:60,sz:18,i:1,c:"555555"}));
-      });
-    });
-  }
-  if(r.entorno&&r.entorno.length){
-    x.push(wp("ENTORNO MÁS PRÓXIMO (CEUTA):",{b:1,bf:160,af:80}));
-    r.entorno.forEach(function(e){
-      if(typeof e==="string"){x.push(wb(e));return}
-      x.push(wb((e.antecedente?"Antecedente"+(e.fecha?" ("+e.fecha+")":"")+": ":(e.fecha?e.fecha+": ":""))+(e.texto||"")));
-      if(e.url)x.push(wp(e.url,{ind:283,af:60,sz:18,c:"1F4E9E"}));
-    });
-  }
-  if(r.grupos&&r.grupos.length){
-    var any=false,gx=[];
-    r.grupos.forEach(function(g){
-      var mi=(g.mensajes||[]).filter(function(m){return m.interes});
-      if(!mi.length)return;any=true;
-      gx.push(wp(g.nombre||"Grupo",{b:1,bf:80,af:60}));
-      mi.forEach(function(m){gx.push(wb([m.hora,m.telefono,m.nombre].filter(Boolean).join(" · ")+": "+(m.contenido||"")))});
-    });
-    if(any){x.push(wp("MENSAJES DE INTERÉS:",{b:1,bf:160,af:80}));x=x.concat(gx)}
-  }
-  if(r.invitaciones&&r.invitaciones.length){
-    x.push(wp("ENLACES DE INVITACIÓN:",{b:1,bf:160,af:80}));
-    r.invitaciones.forEach(function(v){x.push(wb([v.grupo,v.autor,v.fecha,v.enlace].filter(Boolean).join(" · ")))});
-  }
-  if(r.notas&&r.notas.length){x.push(wp("NOTAS:",{b:1,bf:160,af:80}));r.notas.forEach(function(n){x.push(wb(n))})}
-  if(r.fuentes&&r.fuentes.length){
-    x.push(wp("FUENTES:",{b:1,bf:160,af:80}));
-    r.fuentes.forEach(function(f){
-      if(typeof f==="string"){x.push(wp(f,{ind:283,af:60,sz:18}));return}
-      x.push(wp((f.texto||"")+(f.url?" – "+f.url:""),{ind:283,af:60,sz:18}));
-    });
-  }
+/* ===== Word con el modelo visual (igual que el informe de los barridos) ===== */
+var WC={NAVY:"12284C",GREEN:"2E8B57",AMB:"D9922B",BLUE:"2D6CDF",RED:"C0392B",LIGHT:"EEF2F8",GREY:"5B6573"};
+var WLINKS=[];
+function wrun(t,o){o=o||{};
+  return '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+'<w:color w:val="'+(o.c||"000000")+'"/><w:sz w:val="'+Math.round((o.sz||10)*2)+'"/></w:rPr><w:t xml:space="preserve">'+wx(t)+'</w:t></w:r>';}
+function wlink(u,t){
+  if(!/^https?:\/\//i.test(u||""))return wrun(u||"",{sz:8.5});
+  var id="rIdL"+(WLINKS.length+1);WLINKS.push({id:id,u:u});
+  return '<w:hyperlink r:id="'+id+'"><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="'+WC.BLUE+'"/><w:sz w:val="17"/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">'+wx(t||u)+'</w:t></w:r></w:hyperlink>';}
+function wpar(runs,o){o=o||{};
+  return '<w:p><w:pPr>'+(o.kn?'<w:keepNext/>':'')+(o.pb?'<w:pageBreakBefore/>':'')+(o.bul?'<w:ind w:left="284" w:hanging="227"/>':'')+'<w:spacing w:before="'+(o.bf||0)+'" w:after="'+(o.af==null?40:o.af)+'"/>'+(o.jc?'<w:jc w:val="'+o.jc+'"/>':'')+'</w:pPr>'+(Array.isArray(runs)?runs.join(""):runs)+'</w:p>';}
+function wcell(w,fill,inner,o){o=o||{};
+  return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'<w:tcMar><w:top w:w="50" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar>'+(o.va?'<w:vAlign w:val="'+o.va+'"/>':'')+'</w:tcPr>'+(inner||'<w:p/>')+'</w:tc>';}
+function wtbl(ws,rows,line){
+  var b=line?'<w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(function(e){return '<w:'+e+' w:val="single" w:sz="4" w:space="0" w:color="'+line+'"/>'}).join("")+'</w:tblBorders>':'';
+  return '<w:tbl><w:tblPr><w:tblW w:w="'+ws.reduce(function(a,c){return a+c},0)+'" w:type="dxa"/>'+b+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+ws.map(function(w){return '<w:gridCol w:w="'+w+'"/>'}).join("")+'</w:tblGrid>'+rows.map(function(r){return '<w:tr><w:trPr><w:cantSplit/></w:trPr>'+r.join("")+'</w:tr>'}).join("")+'</w:tbl>';}
+function wgap(n){return '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="'+((n||2)*20+80)+'" w:lineRule="exact"/></w:pPr></w:p>'}
+function wband(n,t,pb){
+  return (pb?'<w:p><w:r><w:br w:type="page"/></w:r></w:p>':'')+wtbl([680,9186],[[wcell(680,WC.AMB,wpar(wrun(String(n),{b:1,sz:16,c:"FFFFFF"}),{jc:"center",af:0}),{va:"center"}),wcell(9186,WC.NAVY,wpar(wrun(t,{b:1,sz:12.5,c:"FFFFFF"}),{af:0}),{va:"center"})]])+wgap(2);}
+function wtag(k){var T={V:["INFORMACIÓN CONSTATADA",WC.GREEN],A:["NO VERIFICADO",WC.AMB],B:["ANTECEDENTE",WC.BLUE],R:["ALERTA",WC.RED]}[k];
+  return '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="14"/><w:shd w:val="clear" w:color="auto" w:fill="'+T[1]+'"/></w:rPr><w:t xml:space="preserve"> '+T[0]+' </w:t></w:r>';}
+function wpic(g,pie,maxW,maxH){
+  var w=g.m.w>0?g.m.w:4,h=g.m.h>0?g.m.h:3,sc=Math.min(maxW/w,maxH/h),cx=Math.round(w*sc),cy=Math.round(h*sc),n=g.n,d=wx(pie).replace(/"/g,"&quot;");
+  return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+n+'" name="Imagen '+n+'" descr="'+d+'"/>'+
+    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'+
+    '<pic:nvPicPr><pic:cNvPr id="'+n+'" name="image'+n+'.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg'+n+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'+
+    '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';}
+function reportDocx(r,first,imgs,ap){
+  var x=[],NV={"sin-novedad":["SIN NOVEDAD",WC.GREEN],"atencion":["ATENCIÓN",WC.AMB],"alerta":["ALERTA",WC.RED]},nv=NV[r.nivel]||["SIN DATOS",WC.GREY];
+  var tit=String(r.titulo||"INFORME").replace(/\s*\(\d{1,2}\/\d{1,2},?\s*\d{1,2}:\d{2}\)/,"");
+  var I=(r.interes||[]).filter(function(i){return i&&typeof i==="object"}),E=(r.entorno||[]).filter(function(e){return e&&typeof e==="object"}),G=r.grupos||[];
+  var nver=I.filter(function(i){return i.verificado!==false}).length,nimg=0,msgs=0;
+  I.forEach(function(i){nimg+=(i.imagenes||[]).length});G.forEach(function(g){msgs+=(g.mensajes||[]).length});
+  var fechaT=r.actualizadoTexto||"";
+  /* portada */
+  x.push((first?"":'<w:p><w:r><w:br w:type="page"/></w:r></w:p>')+wtbl([7000,2866],[[
+    wcell(7000,WC.NAVY,wpar(wrun("OSINT CEUTA  ·  "+String(ap||"Seguimiento").toUpperCase(),{b:1,sz:8.5,c:"F5C26B"}),{bf:120,af:60})+wpar(wrun(tit,{b:1,sz:20,c:"FFFFFF"}),{af:80})+wpar(wrun("Último barrido: ",{sz:9.5,c:"C9D6EE"})+wrun(fechaT,{b:1,sz:9.5,c:"FFFFFF"}),{af:0})+wpar(wrun("Periodo analizado: ",{sz:9.5,c:"C9D6EE"})+wrun(r.periodo||"desde el barrido anterior",{b:1,sz:9.5,c:"FFFFFF"}),{af:120})),
+    wcell(2866,nv[1],wpar(wrun("NIVEL DEL BARRIDO",{b:1,sz:8,c:"FFFFFF"}),{jc:"center",bf:240,af:40})+wpar(wrun(nv[0],{b:1,sz:20,c:"FFFFFF"}),{jc:"center",af:0}),{va:"center"})]])+wgap(3));
+  /* 1 */
+  x.push(wband(1,"RESUMEN EJECUTIVO Y SITUACIÓN ACTUAL"));
+  var k=[["NIVEL",nv[0],nv[1],"del barrido"],["PUBLICACIONES DE INTERÉS",String(I.length),I.length?WC.AMB:WC.GREEN,nver+" constatadas · "+(I.length-nver)+" no verificadas"],G.length?["WHATSAPP",G.length+" grupos",WC.NAVY,msgs+" mensajes"]:["ENTORNO",String(E.length),WC.NAVY,"puntos de contexto"],["IMÁGENES / CAPTURAS",String(nimg),WC.NAVY,"originales incluidas"]];
+  x.push(wtbl([2466,2466,2467,2467],[k.map(function(c){return wcell(2466,WC.LIGHT,wpar(wrun(c[0],{b:1,sz:7.5,c:c[2]}),{af:20})+wpar(wrun(c[1],{b:1,sz:c[1].length<9?19:14,c:c[2]}),{af:20})+wpar(wrun(c[3],{sz:7.5,c:WC.GREY}),{af:0}))})])+wgap(4));
+  x.push(wpar(wrun("Estado y principales novedades",{b:1,sz:11,c:WC.NAVY}),{bf:80,af:60,kn:1}));
+  var est=(r.estado&&r.estado.length)?r.estado:["Sin datos."];
+  x.push(wtbl([140,9726],est.map(function(t){return [wcell(140,nv[1],"<w:p/>"),wcell(9726,null,wpar(wrun(typeof t==="string"?t:(t.texto||""),{sz:9}),{af:0}))]}),"D5DBE6")+wgap(4));
+  x.push(wtbl([2466,2466,2467,2467],[["V","A","B","R"].map(function(c){return wcell(2466,null,wpar(wtag(c),{af:20}))}),["Observado directamente en la fuente. No implica que lo afirmado sea cierto.","Afirmación de terceros sin corroboración independiente.","Procede de barridos anteriores.","Solo con hecho concreto acreditado."].map(function(t){return wcell(2466,null,wpar(wrun(t,{sz:7.5,c:WC.GREY}),{af:0}))})]));
+  /* 2 */
+  x.push(wband(2,"PUNTOS DE INTERÉS DESTACADOS",1));
+  if(I.length){
+    var hd=["#","Plataforma · perfil","Fecha","Contenido y motivo de interés","Estado"],ws=[400,1900,900,5400,1266];
+    var rows=[hd.map(function(t,j){return wcell(ws[j],WC.NAVY,wpar(wrun(t,{b:1,sz:8.5,c:"FFFFFF"}),{af:0}))})];
+    I.forEach(function(i,n){var v=i.verificado!==false,t=String(i.texto||"");rows.push([wcell(ws[0],v?WC.GREEN:WC.AMB,wpar(wrun(String(n+1),{b:1,sz:9,c:"FFFFFF"}),{af:0,jc:"center"})),wcell(ws[1],null,wpar(wrun(i.medio||"",{b:1,sz:8.5}),{af:0})),wcell(ws[2],null,wpar(wrun(i.fecha||"",{sz:8.5}),{af:0})),wcell(ws[3],null,wpar(wrun(t.length>420?t.slice(0,420)+"…":t,{sz:8.5}),{af:0})),wcell(ws[4],null,wpar(wrun(v?"Constatado":"No verificado",{b:1,sz:8.5,c:v?WC.GREEN:WC.AMB}),{af:0}))])});
+    x.push(wtbl(ws,rows,"C9D1DE")+wpar(wrun("No se ha usado el número de visualizaciones o reacciones para decidir la relevancia.",{sz:8,c:WC.GREY}),{bf:60}));
+  }else x.push(wpar(wrun("Sin publicaciones de interés en este barrido.",{sz:10})));
+  /* 3 */
+  x.push(wband(3,"FICHAS DE PUBLICACIONES Y CAPTURAS ORIGINALES",1));
+  I.forEach(function(i,n){
+    var v=i.verificado!==false,col=v?WC.GREEN:WC.AMB,lab=v?"INFORMACIÓN CONSTATADA":"NO VERIFICADO";
+    x.push(wtbl([8200,1666],[[wcell(8200,col,wpar(wrun("FICHA "+(n+1)+"  ·  "+(i.medio||""),{b:1,sz:9.5,c:"FFFFFF"}),{af:0,kn:1})),wcell(1666,col,wpar(wrun(lab,{b:1,sz:7,c:"FFFFFF"}),{af:0,jc:"right"}))]]));
+    var fr=[["Plataforma / perfil",wrun(i.medio||"",{sz:8.5})],["Fecha",wrun(i.fecha||"",{sz:8.5})]];
+    if(i.url)fr.push(["Enlace",wlink(i.url)]);
+    fr.push(["Contenido y traducción",wrun(i.texto||"",{sz:8.5})]);
+    fr.push(["Estado",wrun(v?"Constatado en la fuente (no implica que lo afirmado sea cierto)":"No verificado: afirmación sin corroboración independiente",{sz:8.5})]);
+    x.push(wtbl([1750,8116],fr.map(function(q){return [wcell(1750,WC.LIGHT,wpar(wrun(q[0],{b:1,sz:8.5}),{af:0})),wcell(8116,null,wpar(q[1],{af:0}))]}),"DDE3EC"));
+    var pics=[],pies=[];(i.imagenes||[]).forEach(function(m){var g=m&&imgs&&imgs[m.f];if(g){pics.push(g);pies.push(m.pie||"")}});
+    if(pics.length){pics=pics.slice(0,4);var cw=Math.floor(9866/pics.length),mw=Math.min(2400000,Math.floor(cw*635*0.92)),mh=3800000;
+      x.push(wgap(2)+wtbl(pics.map(function(){return cw}),[pics.map(function(g,j){return wcell(cw,null,wpar(wpic(g,pies[j],mw,mh),{af:20})+wpar(wrun(pies[j],{sz:7.5,c:WC.GREY}),{af:0}))})]));
+    }else x.push(wpar(wrun("No se dispone de captura original de esta publicación en el barrido.",{sz:8,c:WC.GREY,i:1}),{bf:40}));
+    x.push(wgap(6));
+  });
+  var ant=E.filter(function(e){return e.antecedente});
+  if(ant.length){x.push(wband("►","ANEXO · ANTECEDENTES"));ant.forEach(function(e){x.push(wpar(wtag("B")+wrun("  "+(e.fecha?e.fecha+" · ":""),{b:1,sz:9})+wrun(e.texto||"",{sz:9}),{af:30}));if(e.url)x.push(wpar(wlink(e.url),{af:40}))})}
+  /* 4 */
+  x.push(wband(4,"CRONOLOGÍA DE MENSAJES Y ACTIVIDAD DETECTADA",1));
+  var ev=[];
+  G.forEach(function(g){(g.mensajes||[]).forEach(function(m){if(m.interes)ev.push([m.hora||"","WhatsApp",String(g.nombre||"").slice(0,30)+" · "+(m.nombre||""),String(m.contenido||"").slice(0,140),"NUEVO"])})});
+  I.forEach(function(i){ev.push([i.fecha||"",String(i.medio||"Fuente").split(":")[0].slice(0,14),i.medio||"",String(i.texto||"").slice(0,140),"NUEVO"])});
+  E.forEach(function(e){ev.push([e.fecha||"","Entorno","Entorno próximo",String(e.texto||"").slice(0,140),e.antecedente?"ANTECEDENTE":"ENTORNO"])});
+  if(ev.length){
+    var w4=[1100,1100,2300,4166,1200],h4=["Fecha / hora","Plataforma","Autor o grupo","Descripción","Estado"];
+    var r4=[h4.map(function(t,j){return wcell(w4[j],WC.NAVY,wpar(wrun(t,{b:1,sz:8.5,c:"FFFFFF"}),{af:0}))})];
+    ev.forEach(function(e,n){var f=n%2?"F4F7FB":null;r4.push(e.map(function(t,j){return j===1?wcell(w4[1],e[1]==="WhatsApp"?WC.GREEN:(e[1]==="Facebook"||e[1]==="Entorno")?WC.BLUE:WC.NAVY,wpar(wrun(t,{b:1,sz:8,c:"FFFFFF"}),{af:0})):wcell(w4[j],f,wpar(wrun(t,{sz:8}),{af:0}))}))});
+    x.push(wtbl(w4,r4,"C9D1DE"));
+  }else x.push(wpar(wrun("Sin actividad que registrar.")));
+  /* 5 */
+  x.push(wband(5,"FUENTES Y ENLACES DIRECTOS",1));
+  (r.fuentes||[]).forEach(function(f){if(typeof f==="string")x.push(wpar(wrun("•  "+f,{sz:8.5}),{bul:1}));else x.push(wpar(wrun("•  "+(f.texto?f.texto+" — ":""),{sz:8.5})+wlink(f.url||""),{bul:1}))});
+  (r.invitaciones||[]).forEach(function(v){x.push(wpar(wrun("•  Invitación (no abierta): ",{b:1,sz:8.5})+wlink(v.enlace||"")+wrun("  "+[v.grupo,v.autor,v.fecha].filter(Boolean).join(" · "),{sz:8,c:WC.GREY}),{bul:1}))});
+  /* 6 */
+  x.push(wgap(6)+wband(6,"NOTAS Y VALORACIÓN"));
+  var val=r.valoracion&&r.valoracion.length?r.valoracion:(r.notas&&r.notas.length?r.notas:["Sin valoración adicional."]);
+  val.forEach(function(v){x.push(wpar(typeof v==="object"?wrun("•  "+(v.titulo?v.titulo+" ":""),{b:1,sz:9.5})+wrun(v.texto||"",{sz:9.5}):wrun("•  "+v,{sz:9.5}),{bul:1}))});
   return x.join("");
 }
-function buildDocx(reps,titulo,imgs){
-  var body=wp(titulo,{b:1,sz:32,af:60,jc:"center"})+wp("Generado el "+new Date().toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}),{sz:18,c:"666666",jc:"center",af:240})+wp("INFORMACIÓN RESERVADA. Uso exclusivo de las personas autorizadas. Prohibido reenviar o difundir su contenido. La revelación de informaciones que deban permanecer reservadas puede constituir delito (art. 417 del Código Penal) y vulnera el deber de secreto profesional (art. 5.5 de la Ley Orgánica 2/1986, de Fuerzas y Cuerpos de Seguridad).",{b:1,sz:18,c:"9C1C1C",jc:"center",af:240});
-  reps.forEach(function(r,i){body+=reportDocx(r,i===0,imgs)});
+function buildDocx(reps,titulo,imgs,ap){
+  WLINKS=[];
+  var body="";reps.forEach(function(r,i){body+=reportDocx(r,i===0,imgs,ap)});
   var media=Object.keys(imgs||{}).map(function(f){return imgs[f]});
-  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  var NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  var sect='<w:sectPr><w:headerReference w:type="default" r:id="rIdHdr"/><w:footerReference w:type="default" r:id="rIdFtr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1361" w:right="1020" w:bottom="907" w:left="1020" w:header="340" w:footer="400" w:gutter="0"/></w:sectPr>';
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+NS+'><w:body>'+body+sect+'</w:body></w:document>';
+  var hdr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr '+NS+'><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="'+WC.AMB+'"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9866"/></w:tabs><w:spacing w:after="0"/></w:pPr>'+wrun("OSINT CEUTA · "+String(ap||"Seguimiento").toUpperCase(),{b:1,sz:10,c:WC.NAVY})+'<w:r><w:tab/></w:r>'+wrun(titulo,{sz:8,c:WC.GREY})+'</w:p></w:hdr>';
+  var ftr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr '+NS+'><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>'+wrun("INFORMACIÓN RESERVADA · Solo lectura, no divulgar    Página ",{sz:7.5,c:WC.GREY})+'<w:r><w:rPr><w:sz w:val="15"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="15"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="15"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>';
+  var RT="http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdHdr" Type="'+RT+'header" Target="header1.xml"/><Relationship Id="rIdFtr" Type="'+RT+'footer" Target="footer1.xml"/>'+
+    media.map(function(g){return '<Relationship Id="rIdImg'+g.n+'" Type="'+RT+'image" Target="media/image'+g.n+'.jpg"/>'}).join("")+
+    WLINKS.map(function(l){return '<Relationship Id="'+l.id+'" Type="'+RT+'hyperlink" Target="'+wx(l.u).replace(/"/g,"&quot;")+'" TargetMode="External"/>'}).join("")+'</Relationships>';
   return zipStore([
-    {n:"[Content_Types].xml",d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
-    {n:"_rels/.rels",d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
-    {n:"word/document.xml",d:doc},
-    {n:"word/_rels/document.xml.rels",d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+media.map(function(g){return '<Relationship Id="rIdImg'+g.n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+g.n+'.jpg"/>'}).join('')+'</Relationships>'}
+    {n:"[Content_Types].xml",d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'},
+    {n:"_rels/.rels",d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RT+'officeDocument" Target="word/document.xml"/></Relationships>'},
+    {n:"word/document.xml",d:doc},{n:"word/header1.xml",d:hdr},{n:"word/footer1.xml",d:ftr},{n:"word/_rels/document.xml.rels",d:rels}
   ].concat(media.map(function(g){return {n:"word/media/image"+g.n+".jpg",d:g.data}})));
 }
 async function genInforme(id,modo){
@@ -490,7 +541,7 @@ async function genInforme(id,modo){
   var titulo=(modo==="ultimo"?"Último barrido · ":"Resumen de todos los barridos · ")+s.nombre;
   var imgs={},n=0;
   await Promise.all(repImgs(reps).map(async function(m){try{var d=await imgBytes(m);if(!imgs[m.f])imgs[m.f]={m:m,data:d,n:++n}}catch(e){}}));
-  var blob=buildDocx(reps,titulo.toUpperCase(),imgs);
+  var blob=buildDocx(reps,titulo,imgs,s.nombre);
   var d=new Date(),ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
   var fn="Informe_"+id+"_"+(modo==="ultimo"?"ultimo":"todos")+"_"+ds+".docx";
   try{
@@ -740,7 +791,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)refr
 window.addEventListener("focus",refresh);
 setInterval(refresh,120000);
 /* Aviso de nueva versión: si version.json cambia respecto a esta página, pide cerrar y volver a entrar */
-var APPV="13",VERSHOWN=false;
+var APPV="14",VERSHOWN=false;
 async function checkVer(){
   if(VERSHOWN)return;
   try{
