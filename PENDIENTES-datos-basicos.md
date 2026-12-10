@@ -4,7 +4,7 @@ Página sencilla con botones grandes y el icono de OSINT Ceuta (icon-512.png).
 
 ## Botones
 
-- **☎️ Teléfono**: dos bots de Telegram. FALTAN los enlaces. Falta decidir si van en dos botones o en uno.
+- **☎️ Teléfono**: HECHO. Dos botones: https://t.me/TrucallerBot?direct y https://t.me/VPNuniversalYourbot
 - **🆔 ID**: commentpicker. Probar en el móvil antes de fijarlo:
   - https://commentpicker.com/lookup-tools.php (normal y con «Sitio de escritorio»)
   - https://miniwebtool.com/instagram-user-id-lookup/ (solo Instagram, como alternativa)
@@ -17,7 +17,8 @@ Página sencilla con botones grandes y el icono de OSINT Ceuta (icon-512.png).
 
 ## Decisiones abiertas
 
-- Si la página va protegida con código y los enlaces cifrados, como la app OSINT, o abierta.
+- HECHO: protegida con el mismo código que la app OSINT y con los enlaces cifrados (datos/datos.json, generado con datos_pub.py).
+- Si cambia el código de la app OSINT, hay que volver a generar datos/datos.json.
 
 ## 📞 Consulta de teléfonos en archivos propios (PENDIENTE: se retoma con el usuario en su ordenador)
 
