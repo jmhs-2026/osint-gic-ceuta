@@ -18,6 +18,8 @@ Página sencilla con botones grandes y el icono de OSINT Ceuta (icon-512.png).
   - Funcionamiento: el usuario pasa el enlace desde la app Claude del móvil, Claude lo descarga en el ordenador y deja el vídeo en una carpeta.
   - Requisito: el ordenador conectado a la sesión (app Claude de escritorio → Ajustes → Claude Code → Remote Control → añadir una carpeta).
   - Respaldo en la página: botón a https://es.savefrom.net con el aviso «Activa la VPN antes de entrar».
+  - El aviso de la VPN es solo texto. Una web no puede activar la VPN ni elegir el país.
+  - Posible mejora: convertir el aviso en un botón que abra la app de VPN del móvil. FALTA saber qué VPN usa el usuario en el ordenador y en el móvil.
 
 ## Decisiones abiertas
 
