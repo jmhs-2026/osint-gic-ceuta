@@ -18,3 +18,10 @@ Página sencilla con botones grandes y el icono de OSINT Ceuta (icon-512.png).
 ## Decisiones abiertas
 
 - Si la página va protegida con código y los enlaces cifrados, como la app OSINT, o abierta.
+
+## 📞 Consulta de teléfonos en archivos propios (pendiente de decidir)
+
+- El usuario dará acceso a archivos de datos de su ordenador.
+- Recomendado: que los datos NO salgan del ordenador. La consulta se hace a través de Claude (app del móvil → Claude busca en el ordenador → responde). El botón de la página solo abre la app Claude.
+- Alternativa (no recomendada): subir los datos cifrados a la página, como la app OSINT. Quedarían en un repositorio público aunque estén cifrados.
+- Falta saber: formato de los archivos (Excel, CSV, PDF…), tamaño aproximado y qué datos tienen.
