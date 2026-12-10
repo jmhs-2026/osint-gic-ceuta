@@ -1,13 +1,17 @@
 # Pendiente: página «Datos básicos»
 
+NO PUBLICAR hasta que el usuario lo autorice (faltan detalles).
+
 Página sencilla con botones grandes y el icono de OSINT Ceuta (icon-512.png).
 
 ## Botones
 
 - **☎️ Teléfono**: HECHO. Dos botones: https://t.me/TrucallerBot?direct y https://t.me/VPNuniversalYourbot
-- **🆔 ID**: commentpicker. Probar en el móvil antes de fijarlo:
-  - https://commentpicker.com/lookup-tools.php (normal y con «Sitio de escritorio»)
-  - https://miniwebtool.com/instagram-user-id-lookup/ (solo Instagram, como alternativa)
+- **🆔 ID**: DECIDIDO: Claude hace la búsqueda desde el ordenador del usuario con https://commentpicker.com/
+  - Funcionamiento: el usuario pasa el perfil desde la app Claude del móvil, Claude consulta commentpicker en el navegador del ordenador y devuelve el ID tal cual sale, sin añadir nada.
+  - Requisito: el ordenador conectado (igual que las descargas).
+  - A comprobar: posibles verificaciones anti-robot y límites diarios (según su web, TikTok permite 2 búsquedas gratis al día).
+  - Falta decidir: qué muestra el botón 🆔 en la página (abrir la app Claude, mantener commentpicker como respaldo, etc.).
 - **⬇️ Descargas**: ELEGIDA LA OPCIÓN 3.
   - Descarga con yt-dlp en el ordenador del usuario, que tiene VPN de Países Bajos.
   - yt-dlp guarda también los datos de la publicación: fecha de subida, cuenta e ID.
