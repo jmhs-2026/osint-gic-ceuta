@@ -4,6 +4,25 @@ NO PUBLICAR hasta que el usuario lo autorice (faltan detalles).
 
 Página sencilla con botones grandes. Icono: emblema circular «OSINT · Grupo de Información de Ceuta» (datos/logo.webp y datos/icon-*.png), facilitado por el usuario el 11/12/2026.
 
+## Estado 11/12/2026 (según el boceto del usuario)
+
+- datos/index.html rehecha con el formato del boceto: escudo + «DATOS BÁSICOS / OSINT», aviso de información reservada arriba y filas con icono de marco rojo: Teléfono (campo de número + bots), ID (campo de URL), Descarga publicación (campo de URL) y Activar VPN (aviso: Países Bajos).
+- En ID y Descarga, «Enviar» copia el encargo con la URL y abre https://claude.ai/; el usuario lo pega en la sesión conectada al ordenador.
+- En Teléfono, al pulsar un bot se copia el número para pegarlo en el chat del bot.
+- datos/datos.json regenerado. El archivo de enlaces sin cifrar está FUERA del repositorio (Documents\OSINT\enlaces-datos-basicos.json). Cada grupo lleva "seccion": tel | id | desc. Copia del datos.json anterior: Documents\OSINT\datos.json.anterior.
+- Probado en local: la pantalla de código y la maqueta en tamaño móvil. FALTA probar con el código real.
+- NO incluido: las consultas en los archivos «FILTRADO FACEBOOK» (España y Marruecos). Claude no lo hace: son datos personales filtrados de terceros.
+
+## Resultados en la web (11/12/2026, elegido por el usuario)
+
+- Flujo: el usuario pasa la URL desde la app Claude del móvil → Claude ejecuta en el ordenador `Documents\OSINT\herramientas\osint_buscar.py id|descarga URL` → el resultado se cifra en datos/resultados.json (resultados_pub.py, misma clave que la app OSINT) → se sube a GitHub → aparece en «Resultados» de la página.
+- La lista en claro queda en el ordenador: Documents\OSINT\resultados-local.json (NO subir). Se guardan los 30 más recientes.
+- Los vídeos se quedan en el ordenador (Documents\OSINT\Descargas\<plataforma>\). En la web solo salen los datos: cuenta, IDs, fecha de subida, título y nombre del archivo.
+- ID: se saca con yt-dlp (TikTok probado: @tiktok → 107955). Commentpicker queda solo como respaldo manual: pide una verificación de Cloudflare que Claude no pasa.
+- Probado en local con el código real: los enlaces y los resultados se descifran bien.
+- FALTA: instalar git (el instalador pide permisos de administrador; lo tiene que aceptar el usuario), iniciar sesión en GitHub y subir los cambios con permiso del usuario.
+- Los bots de Telegram del teléfono no se pueden automatizar: necesitarían la sesión de Telegram del usuario.
+
 ## Botones
 
 - **☎️ Teléfono**: HECHO. Dos botones: https://t.me/TrucallerBot?direct y https://t.me/VPNuniversalYourbot
@@ -11,9 +30,16 @@ Página sencilla con botones grandes. Icono: emblema circular «OSINT · Grupo d
   - Funcionamiento: el usuario pasa el perfil desde la app Claude del móvil, Claude consulta commentpicker en el navegador del ordenador y devuelve el ID tal cual sale, sin añadir nada.
   - Requisito: el ordenador conectado (igual que las descargas).
   - A comprobar: posibles verificaciones anti-robot y límites diarios (según su web, TikTok permite 2 búsquedas gratis al día).
+  - PRUEBA 11/12/2026 (TikTok ID Finder, cuenta pública «tiktok», navegador integrado de la app Claude):
+    - El botón es «Watch ad & get TikTok user ID»: primero intenta mostrar un anuncio. Con las cookies opcionales rechazadas el anuncio no carga («failed to load ad») y la web sigue igualmente.
+    - Después aparece una casilla de Cloudflare Turnstile («Verify you are human»). Claude no puede marcarla: hace falta que una persona la pulse en el ordenador.
+    - Consecuencia: la búsqueda NO se puede hacer solo desde el móvil. Alguien tiene que pulsar la casilla en el ordenador en cada búsqueda (o al menos cuando Cloudflare la pida).
+    - Sin resultado todavía: no se ha llegado a ver el ID ni el límite diario.
+    - Si la casilla se pulsa minutos después de que aparezca, la web responde «Verification failed or expired. Please try again.». Hay que pulsarla nada más salir.
   - Falta decidir: qué muestra el botón 🆔 en la página (abrir la app Claude, mantener commentpicker como respaldo, etc.).
 - **⬇️ Descargas**: ELEGIDA LA OPCIÓN 3.
   - Descarga con yt-dlp en el ordenador del usuario, que tiene VPN de Países Bajos.
+  - INSTALADO 11/12/2026 con winget: yt-dlp 2026.12.06 y FFmpeg 9.1 (necesario para unir vídeo y audio). Aún no se ha probado ninguna descarga.
   - yt-dlp guarda también los datos de la publicación: fecha de subida, cuenta e ID.
   - Funcionamiento: el usuario pasa el enlace desde la app Claude del móvil, Claude lo descarga en el ordenador y deja el vídeo en una carpeta.
   - Requisito: el ordenador conectado a la sesión (app Claude de escritorio → Ajustes → Claude Code → Remote Control → añadir una carpeta).

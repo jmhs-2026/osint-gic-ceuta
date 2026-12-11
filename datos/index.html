@@ -17,7 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#06101f;--surface:#0c1a32;--surface2:#112445;--line:#1d3860;--ink:#e8eefc;--muted:#8fa3c4;--gold:#f5c518;--gold-ink:#1a1400;--bad:#ff6b6b;--warn:#fbbf24;--warnbg:#33290b;
+:root{color-scheme:dark;--bg:#06101f;--surface:#0c1a32;--surface2:#112445;--line:#1d3860;--ink:#e8eefc;--muted:#8fa3c4;--gold:#f5c518;--gold-ink:#1a1400;--red:#e5484d;--bad:#ff6b6b;--ok:#4ade80;--warn:#fbbf24;--warnbg:#33290b;
 --f-display:"Barlow Condensed","Arial Narrow",sans-serif;--f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);-webkit-text-size-adjust:100%}
@@ -30,33 +30,68 @@ button{font:inherit;cursor:pointer}
 h1{font:700 30px/1 var(--f-display);letter-spacing:.12em;margin:0;text-transform:uppercase}
 #lock p{margin:0;color:var(--muted);max-width:32ch}
 #lock form{display:flex;flex-direction:column;gap:10px;width:min(100%,320px)}
-input[type=password],input[type=text]{width:100%;padding:14px 52px 14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 18px var(--f-body);text-align:center;letter-spacing:.08em}
+input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 17px var(--f-body)}
+input::placeholder{color:#6d82a6;font-weight:500}
+#code{padding-right:52px;text-align:center;letter-spacing:.08em;font-size:18px}
 .pw{position:relative}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:18px}
 .eye[aria-pressed=true]{color:var(--gold)}
 .btn{padding:14px 18px;border-radius:12px;border:0;background:var(--gold);color:var(--gold-ink);font:700 17px var(--f-body)}
 .btn:disabled{opacity:.6}
 .chk{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+.chk input{width:auto}
 #err{color:var(--bad);min-height:1.4em;font-weight:500}
 .legal{font-size:12px;color:var(--muted);max-width:44ch;margin:0 auto}
-header{position:sticky;top:0;z-index:5;background:#06101fe8;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .in{max-width:620px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
-header img{width:48px;height:48px}
-header h1{flex:1;font-size:26px}
-.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px}
-main{max-width:620px;margin:0 auto;padding:8px 16px 24px}
-section.g{margin:22px 0 0}
-section.g h2{margin:0 0 10px;font:700 22px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
-a.b{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;margin:0 0 10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface2),var(--surface));color:var(--ink);text-decoration:none}
-a.b:active{transform:scale(.99);border-color:var(--gold)}
-a.b .i{font-size:26px;width:34px;text-align:center;flex:none}
-a.b .tx{flex:1;min-width:0}
-a.b b{display:block;font-size:18px;font-weight:700}
-a.b small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-a.b .go{color:var(--gold);font-size:20px}
-.aviso{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--warnbg);border:1px solid #6b5410;color:var(--warn);font-weight:600;font-size:15px}
-.pend{padding:14px 16px;border-radius:14px;border:1px dashed var(--line);color:var(--muted);font-size:15px}
+
+/* Cabecera: escudo a la izquierda, título a la derecha (como el boceto) */
+.top{max-width:620px;margin:0 auto;padding:16px 16px 4px;display:flex;align-items:center;gap:16px}
+.top img{width:96px;height:96px;flex:none;filter:drop-shadow(0 6px 18px #000a)}
+.top .t{flex:1;min-width:0}
+.top h1{font-size:30px;letter-spacing:.1em}
+.top .sub{font:700 40px/1 var(--f-display);letter-spacing:.18em;color:var(--gold);margin-top:4px}
+.ib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;align-self:flex-start}
+.reservada{max-width:620px;margin:10px auto 0;padding:0 16px}
+.reservada p{margin:0;padding:10px 14px;border-radius:12px;background:var(--warnbg);border:1px solid #6b5410;color:#fde68a;font-size:13px;line-height:1.45}
+.reservada b{color:var(--warn)}
+
+main{max-width:620px;margin:0 auto;padding:4px 16px 24px}
+/* Fila: icono con marco rojo + contenido */
+.fila{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--line)}
+.fila:last-child{border-bottom:0}
+.ico{flex:none;width:84px;height:84px;border-radius:14px;border:4px solid var(--red);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;box-shadow:0 0 0 2px #e5484d33}
+.ico span{font-size:28px;line-height:1}
+.ico small{font:700 12px/1.05 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.cont{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.cont h2{margin:0;font:700 20px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.ayuda{margin:-4px 0 0;color:var(--muted);font-size:14px}
+a.b,button.b{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface2),var(--surface));color:var(--ink);text-decoration:none;text-align:left}
+a.b:active,button.b:active{transform:scale(.99);border-color:var(--gold)}
+.b .i{font-size:22px;width:28px;text-align:center;flex:none}
+.b .tx{flex:1;min-width:0}
+.b b{display:block;font-size:17px;font-weight:700}
+.b small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.b .go{color:var(--gold);font-size:20px}
+.bots-t{margin:0;font:700 16px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.enviar{display:flex;gap:8px}
+.enviar input{flex:1;min-width:0}
+.enviar .btn{flex:none;padding:12px 14px;font-size:15px}
+.msg{min-height:1.3em;font-size:14px;color:var(--ok)}
+.msg.bad{color:var(--bad)}
+.aviso{padding:10px 14px;border-radius:12px;background:var(--warnbg);border:1px solid #6b5410;color:var(--warn);font-weight:600;font-size:15px}
+.vpn{display:block;width:100%;padding:16px;border-radius:14px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);text-align:center}
+.vpn b{display:block;font:700 24px/1.1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.vpn small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 footer{padding:16px;text-align:center}
+.res-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.r{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:0 0 10px}
+.r .rt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.r .rt b{color:var(--gold);font:700 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.r .ru{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:4px 0 8px;text-decoration:none}
+.r dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.r dt{color:var(--muted)}
+.r dd{margin:0;font-weight:600;overflow-wrap:anywhere;user-select:all}
+.vacio{color:var(--muted);font-size:15px}
+@media (max-width:380px){.top img{width:76px;height:76px}.top .sub{font-size:32px}.ico{width:70px;height:70px}.ico span{font-size:24px}}
 </style>
 </head>
 <body>
@@ -78,21 +113,89 @@ footer{padding:16px;text-align:center}
 </section>
 
 <div id="app" hidden>
-  <header><div class="in">
-    <img src="logo.webp?v=2" alt="">
-    <h1>Datos básicos</h1>
+  <div class="top">
+    <img src="logo.webp?v=2" alt="Escudo OSINT · Grupo de Información de Ceuta">
+    <div class="t"><h1>Datos básicos</h1><div class="sub">OSINT</div></div>
     <button class="ib" id="lockbtn" aria-label="Bloquear">🔒</button>
-  </div></header>
-  <main id="main"></main>
-  <footer><p class="legal">INFORMACIÓN RESERVADA. Uso exclusivo de las personas autorizadas. Prohibido reenviar o difundir su contenido. La revelación de informaciones que deban permanecer reservadas puede constituir delito (art. 417 del Código Penal) y vulnera el deber de secreto profesional (art. 5.5 de la Ley Orgánica 2/1986, de Fuerzas y Cuerpos de Seguridad).</p></footer>
+  </div>
+  <div class="reservada"><p><b>INFORMACIÓN RESERVADA.</b> Uso exclusivo de las personas autorizadas. Prohibido reenviar o difundir su contenido. La revelación de informaciones que deban permanecer reservadas puede constituir delito (art. 417 del Código Penal) y vulnera el deber de secreto profesional (art. 5.5 de la Ley Orgánica 2/1986, de Fuerzas y Cuerpos de Seguridad).</p></div>
+
+  <main>
+    <!-- TELÉFONO -->
+    <section class="fila" aria-labelledby="h-tel">
+      <div class="ico" aria-hidden="true"><span>☎️</span><small>Teléfono</small></div>
+      <div class="cont">
+        <h2 id="h-tel">Consulta teléfono</h2>
+        <input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="+34 / +212 y número" aria-label="Número de teléfono con prefijo">
+        <p class="ayuda">Al pulsar un bot, el número se copia: pégalo en el chat del bot.</p>
+        <p class="bots-t">Bots</p>
+        <div id="g-tel"></div>
+        <div class="msg" id="m-tel" role="status"></div>
+      </div>
+    </section>
+
+    <!-- ID -->
+    <section class="fila" aria-labelledby="h-id">
+      <div class="ico" aria-hidden="true"><span>🆔</span><small>ID</small></div>
+      <div class="cont">
+        <h2 id="h-id">Obtener ID</h2>
+        <div class="enviar">
+          <input id="u-id" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="URL del perfil" aria-label="URL del perfil">
+          <button class="btn" type="button" data-envio="id">Enviar</button>
+        </div>
+        <p class="ayuda">Se copia el encargo y se abre Claude: pégalo en la sesión conectada al ordenador. El resultado aparece abajo, en «Resultados».</p>
+        <div class="msg" id="m-id" role="status"></div>
+        <div id="g-id"></div>
+      </div>
+    </section>
+
+    <!-- DESCARGA -->
+    <section class="fila" aria-labelledby="h-desc">
+      <div class="ico" aria-hidden="true"><span>⬇️</span><small>Descarga publicación</small></div>
+      <div class="cont">
+        <h2 id="h-desc">Descargar publicación</h2>
+        <div class="enviar">
+          <input id="u-desc" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="URL de la publicación" aria-label="URL de la publicación">
+          <button class="btn" type="button" data-envio="desc">Enviar</button>
+        </div>
+        <p class="ayuda">Se copia el encargo y se abre Claude: pégalo en la sesión conectada al ordenador. El resultado aparece abajo, en «Resultados».</p>
+        <div class="msg" id="m-desc" role="status"></div>
+        <div id="g-desc"></div>
+      </div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="fila res" aria-labelledby="h-res">
+      <div class="cont">
+        <div class="res-h"><h2 id="h-res">Resultados</h2><button class="ib" type="button" id="recargar" aria-label="Actualizar resultados">⟳</button></div>
+        <div class="msg" id="m-res" role="status"></div>
+        <div id="lista-res"></div>
+      </div>
+    </section>
+
+    <!-- VPN -->
+    <section class="fila" aria-label="Activar VPN">
+      <div class="cont">
+        <div class="vpn" id="vpn"><b>🛡️ Activar VPN</b><small>Se recomienda conectar por <strong>Países Bajos</strong>. Esta página no puede activarla: hazlo desde tu app de VPN.</small></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><p class="legal">Las consultas de ID y las descargas las hace Claude desde el ordenador (con la VPN de Países Bajos). El ordenador tiene que estar encendido y conectado a la sesión. Los resultados se guardan cifrados (los 30 más recientes).</p></footer>
 </div>
 
 <script>
 (function(){
 "use strict";
-/* Mismo código y misma clave que la app OSINT. Los enlaces van cifrados en datos.json (datos_pub.py). */
+/* Mismo código y misma clave que la app OSINT. Los enlaces van cifrados en datos.json (datos_pub.py).
+   Cada grupo de enlaces lleva "seccion": tel | id | desc | vpn, y se pinta en esa fila. */
 var $=function(i){return document.getElementById(i)};
-var DATA=null;
+var DATA=null,RAW=null;
+var CLAUDE="https://claude.ai/";
+var ENCARGO={
+  id:function(u){return "Datos básicos · ID: obtén el ID de esta cuenta en el ordenador (herramientas\\osint_buscar.py id), súbelo cifrado a Resultados y devuélvemelo tal cual sale, sin añadir nada: "+u},
+  desc:function(u){return "Datos básicos · Descarga: descarga esta publicación en el ordenador (herramientas\\osint_buscar.py descarga), con fecha de subida, cuenta e ID, y súbelo cifrado a Resultados: "+u}
+};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function url(u){return /^https:\/\//i.test(u||"")?esc(u):""}
 function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -113,22 +216,70 @@ async function decrypt(raw){
   var k=await crypto.subtle.importKey("raw",ak,"AES-GCM",false,["decrypt"]);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(it.iv)},k,b64(it.ct))));
 }
-function render(d){
-  var h="";
-  (d.grupos||[]).forEach(function(g){
-    h+='<section class="g"><h2>'+esc(g.titulo)+'</h2>';
-    if(g.aviso)h+='<div class="aviso">⚠️ '+esc(g.aviso)+'</div>';
-    (g.botones||[]).forEach(function(b){
-      var u=url(b.url); if(!u)return;
-      h+='<a class="b" href="'+u+'" target="_blank" rel="noopener noreferrer"><span class="i" aria-hidden="true">'+esc(b.icono||"🔗")+'</span><span class="tx"><b>'+esc(b.nombre)+'</b>'+(b.nota?'<small>'+esc(b.nota)+'</small>':'')+'</span><span class="go" aria-hidden="true">›</span></a>';
-    });
-    if(g.pendiente)h+='<div class="pend">'+esc(g.pendiente)+'</div>';
-    h+='</section>';
-  });
-  $("main").innerHTML=h;
+function boton(b,sec){
+  var u=url(b.url); if(!u)return "";
+  return '<a class="b" href="'+u+'" target="_blank" rel="noopener noreferrer" data-sec="'+esc(sec)+'"><span class="i" aria-hidden="true">'+esc(b.icono||"🔗")+'</span><span class="tx"><b>'+esc(b.nombre)+'</b>'+(b.nota?'<small>'+esc(b.nota)+'</small>':'')+'</span><span class="go" aria-hidden="true">›</span></a>';
 }
-async function show(raw){render(await decrypt(raw));$("lock").hidden=true;$("app").hidden=false}
-function lock(){forget();$("main").innerHTML="";$("app").hidden=true;$("lock").hidden=false;$("code").value="";$("err").textContent=""}
+function render(d){
+  ["tel","id","desc"].forEach(function(s){$("g-"+s).innerHTML=""});
+  (d.grupos||[]).forEach(function(g){
+    var dest=$("g-"+(g.seccion||"")); if(!dest)return;
+    var h="";
+    if(g.titulo&&g.seccion!=="tel")h+='<p class="bots-t">'+esc(g.titulo)+'</p>';
+    if(g.aviso)h+='<div class="aviso">⚠️ '+esc(g.aviso)+'</div>';
+    (g.botones||[]).forEach(function(b){h+=boton(b,g.seccion)});
+    dest.insertAdjacentHTML("beforeend",h);
+  });
+}
+async function copiar(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
+}
+function aviso(id,t,mal){var m=$(id);m.textContent=t;m.className="msg"+(mal?" bad":"")}
+/* Al pulsar un bot de teléfono: copia el número para pegarlo en el chat del bot. */
+document.addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest('a.b[data-sec="tel"]'); if(!a)return;
+  var n=$("tel").value.replace(/[^\d+]/g,"");
+  if(!n){aviso("m-tel","Bot abierto. Escribe allí el número con prefijo.");return}
+  copiar(n).then(function(ok){aviso("m-tel",ok?"Número "+n+" copiado. Pégalo en el chat del bot.":"No se pudo copiar: escribe el número en el bot.",!ok)});
+});
+/* ID y descarga: valida la URL, copia el encargo y abre Claude. */
+document.querySelectorAll("[data-envio]").forEach(function(btn){
+  btn.addEventListener("click",async function(){
+    var s=btn.getAttribute("data-envio"),inp=$("u-"+s),m="m-"+s,v=inp.value.trim();
+    if(!/^https?:\/\/\S+\.\S+/i.test(v)){aviso(m,"Pega una URL completa (https://…).",true);inp.focus();return}
+    var p=copiar(ENCARGO[s](v));
+    var w=window.open(CLAUDE,"_blank","noopener");
+    var ok=await p;
+    aviso(m,ok?"Encargo copiado. Pégalo en la sesión de Claude conectada al ordenador.":"No se pudo copiar. Copia la URL a mano y pásala a Claude.",!ok);
+  });
+});
+async function abrirRes(raw){
+  var r=await fetch("resultados.json?t="+Date.now(),{cache:"no-store"});
+  if(r.status===404)return [];
+  if(!r.ok)throw new Error("red");
+  var it=(await r.json()).res;
+  var key=await crypto.subtle.importKey("pkcs8",raw,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);
+  var ak=await crypto.subtle.decrypt({name:"RSA-OAEP"},key,b64(it.ek));
+  var k=await crypto.subtle.importKey("raw",ak,"AES-GCM",false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(it.iv)},k,b64(it.ct))));
+}
+function fechaCorta(s){var d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+async function resultados(){
+  if(!RAW)return; aviso("m-res","Cargando…");
+  try{
+    var L=await abrirRes(RAW),h="";
+    L.forEach(function(x){
+      h+='<article class="r"><div class="rt"><b>'+(x.tipo==="id"?"🆔 ID":"⬇️ Descarga")+'</b><span>'+fechaCorta(x.fecha)+'</span></div>';
+      var u=url(x.url); h+=u?'<a class="ru" href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>':"";
+      h+="<dl>"; Object.keys(x.datos||{}).forEach(function(k){h+="<dt>"+esc(k)+"</dt><dd>"+esc(x.datos[k])+"</dd>"}); h+="</dl></article>";
+    });
+    $("lista-res").innerHTML=h||'<p class="vacio">Todavía no hay resultados.</p>';
+    aviso("m-res","");
+  }catch(e){aviso("m-res","No se pudieron cargar los resultados.",true)}
+}
+async function show(raw){render(await decrypt(raw));RAW=raw;$("lock").hidden=true;$("app").hidden=false;resultados()}
+function lock(){forget();RAW=null;$("lista-res").innerHTML="";["tel","id","desc"].forEach(function(s){$("g-"+s).innerHTML="";aviso("m-"+s,"")});["tel","u-id","u-desc"].forEach(function(i){$(i).value=""});$("app").hidden=true;$("lock").hidden=false;$("code").value="";$("err").textContent=""}
 $("f").addEventListener("submit",async function(e){
   e.preventDefault();var b=$("go"),er=$("err");er.textContent="";b.disabled=true;b.textContent="Comprobando…";
   try{if(!DATA)await load();var raw=await openWithCode($("code").value);if($("keep").checked)save(raw);await show(raw)}
@@ -137,6 +288,8 @@ $("f").addEventListener("submit",async function(e){
 });
 $("eye").addEventListener("click",function(){var c=$("code"),s=c.type==="password";c.type=s?"text":"password";this.setAttribute("aria-pressed",s?"true":"false");this.setAttribute("aria-label",s?"Ocultar código":"Mostrar código");c.focus()});
 $("lockbtn").addEventListener("click",lock);
+$("recargar").addEventListener("click",resultados);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)resultados()});
 (async function(){var raw=saved();if(!raw)return;try{await load();await show(raw)}catch(e){}})();
 })();
 </script>
