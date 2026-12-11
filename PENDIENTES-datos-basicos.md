@@ -2,7 +2,7 @@
 
 NO PUBLICAR hasta que el usuario lo autorice (faltan detalles).
 
-Página sencilla con botones grandes y el icono de OSINT Ceuta (icon-512.png).
+Página sencilla con botones grandes. Icono: emblema circular «OSINT · Grupo de Información de Ceuta» (datos/logo.webp y datos/icon-*.png), facilitado por el usuario el 11/12/2026.
 
 ## Botones
 
