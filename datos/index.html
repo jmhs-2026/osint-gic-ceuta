@@ -78,7 +78,7 @@ a.b:active,button.b:active{transform:scale(.99);border-color:var(--gold)}
 .msg{min-height:1.3em;font-size:14px;color:var(--ok)}
 .msg.bad{color:var(--bad)}
 .aviso{padding:10px 14px;border-radius:12px;background:var(--warnbg);border:1px solid #6b5410;color:var(--warn);font-weight:600;font-size:15px}
-.vpn{display:block;width:100%;padding:16px;border-radius:14px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);text-align:center}
+.vpn{display:block;text-decoration:none;width:100%;padding:16px;border-radius:14px;border:2px solid var(--gold);background:var(--surface);color:var(--ink);text-align:center}
 .vpn b{display:block;font:700 24px/1.1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .vpn small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 footer{padding:16px;text-align:center}
@@ -182,7 +182,7 @@ footer{padding:16px;text-align:center}
     <!-- VPN -->
     <section class="fila" aria-label="Activar VPN">
       <div class="cont">
-        <div class="vpn" id="vpn"><b>🛡️ Activar VPN</b><small>Se recomienda conectar por <strong>Países Bajos</strong>. Esta página no puede activarla: hazlo desde tu app de VPN.</small></div>
+        <a class="vpn" id="vpn" href="https://protonvpn.com/download" target="_blank" rel="noopener noreferrer"><b>🛡️ Activar VPN</b><small>Abre <strong>Proton VPN</strong> y conecta por <strong>Países Bajos</strong>.</small></a>
       </div>
     </section>
   </main>
@@ -360,6 +360,10 @@ $("f").addEventListener("submit",async function(e){
   b.disabled=false;b.textContent="Entrar";
 });
 $("eye").addEventListener("click",function(){var c=$("code"),s=c.type==="password";c.type=s?"text":"password";this.setAttribute("aria-pressed",s?"true":"false");this.setAttribute("aria-label",s?"Ocultar código":"Mostrar código");c.focus()});
+/* Activar VPN: en Android abre la app Proton VPN (o Google Play si no está instalada);
+   en iPhone y en el ordenador, la página de descarga de Proton VPN, que lleva a su app. */
+if(/Android/i.test(navigator.userAgent)){var vpn=$("vpn");vpn.removeAttribute("target");
+  vpn.href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=ch.protonvpn.android;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=ch.protonvpn.android")+";end"}
 $("lockbtn").addEventListener("click",lock);
 $("recargar").addEventListener("click",resultados);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)resultados()});
