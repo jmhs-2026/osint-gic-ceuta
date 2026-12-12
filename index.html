@@ -544,7 +544,8 @@ async function genInforme(id,modo){
   await Promise.all(repImgs(reps).map(async function(m){try{var d=await imgBytes(m);if(!imgs[m.f])imgs[m.f]={m:m,data:d,n:++n}}catch(e){}}));
   var blob=buildDocx(reps,titulo,imgs,s.nombre);
   var d=new Date(),ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
-  var fn="Informe_"+id+"_"+(modo==="ultimo"?"ultimo":"todos")+"_"+ds+".docx";
+  var tt=String((modo==="ultimo"&&o.ultimo.t)||"").match(/(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/),hm=tt?tt[4]+tt[5]:("0"+d.getHours()).slice(-2)+("0"+d.getMinutes()).slice(-2);if(tt)ds=tt[1]+"-"+tt[2]+"-"+tt[3];
+  var fn="Informe_"+id+"_"+(modo==="ultimo"?"ultimo":"todos")+"_"+ds+"_"+hm+".docx";
   try{
     var dl=window.claude&&await window.claude.use("downloads");
     if(dl){
@@ -792,7 +793,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)refr
 window.addEventListener("focus",refresh);
 setInterval(refresh,120000);
 /* Aviso de nueva versión: si version.json cambia respecto a esta página, pide cerrar y volver a entrar */
-var APPV="15",VERSHOWN=false;
+var APPV="16",VERSHOWN=false;
 async function checkVer(){
   if(VERSHOWN)return;
   try{
