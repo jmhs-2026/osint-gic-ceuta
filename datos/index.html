@@ -127,7 +127,7 @@ footer{padding:16px;text-align:center}
       <div class="cont">
         <h2 id="h-tel">Consulta teléfono</h2>
         <input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="+34 / +212 y número" aria-label="Número de teléfono con prefijo">
-        <p class="ayuda">Al pulsar un bot, el número se copia: pégalo en el chat del bot.</p>
+        <p class="ayuda">Al pulsar un bot, se abre en Telegram con el número ya puesto: pulsa «Iniciar».</p>
         <p class="bots-t">Bots</p>
         <div id="g-tel"></div>
         <div class="msg" id="m-tel" role="status"></div>
@@ -236,12 +236,18 @@ async function copiar(t){
   try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
 }
 function aviso(id,t,mal){var m=$(id);m.textContent=t;m.className="msg"+(mal?" bad":"")}
-/* Al pulsar un bot de teléfono: copia el número para pegarlo en el chat del bot. */
+/* Al pulsar un bot de teléfono: abre el bot con el número como parámetro de inicio
+   (t.me/<bot>?start=34600…; Telegram solo admite cifras ahí, sin "+") y además lo copia,
+   por si el bot no usa ese parámetro. */
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest('a.b[data-sec="tel"]'); if(!a)return;
-  var n=$("tel").value.replace(/[^\d+]/g,"");
-  if(!n){aviso("m-tel","Bot abierto. Escribe allí el número con prefijo.");return}
-  copiar(n).then(function(ok){aviso("m-tel",ok?"Número "+n+" copiado. Pégalo en el chat del bot.":"No se pudo copiar: escribe el número en el bot.",!ok)});
+  if(!a.dataset.orig)a.dataset.orig=a.href;
+  var n=$("tel").value.replace(/\D/g,"").replace(/^00/,"");
+  var bot=(a.dataset.orig.match(/^https:\/\/t\.me\/([A-Za-z0-9_]{5,32})/)||[])[1];
+  if(!n){a.href=a.dataset.orig;aviso("m-tel","Bot abierto. Escribe allí el número con prefijo.");return}
+  if(n.length<8||n.length>15){e.preventDefault();aviso("m-tel","Número no válido: pon el prefijo (34 / 212) y el número.",true);return}
+  a.href=bot?"https://t.me/"+bot+"?start="+n:a.dataset.orig;
+  copiar("+"+n).then(function(ok){aviso("m-tel",bot?"Número +"+n+" enviado al bot: pulsa «Iniciar» en Telegram."+(ok?" También está copiado por si el bot no lo recoge.":""):(ok?"Número +"+n+" copiado. Pégalo en el chat del bot.":"No se pudo copiar: escribe el número en el bot."),!bot&&!ok)});
 });
 /* ID y descarga: valida la URL, copia el encargo y abre Claude. */
 document.querySelectorAll("[data-envio]").forEach(function(btn){
