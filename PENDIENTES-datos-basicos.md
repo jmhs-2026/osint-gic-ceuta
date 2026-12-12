@@ -61,3 +61,21 @@ Página sencilla con botones grandes. Icono: emblema circular «OSINT · Grupo d
 - El usuario contempla la opción B: acceso solo para un número limitado de personas, con clave.
 - Aviso obligatorio dentro de la página, igual que en la app OSINT: «INFORMACIÓN RESERVADA. Uso exclusivo de las personas autorizadas. Prohibido reenviar o difundir su contenido. La revelación de informaciones que deban permanecer reservadas puede constituir delito (art. 417 del Código Penal) y vulnera el deber de secreto profesional (art. 5.5 de la Ley Orgánica 2/1986, de Fuerzas y Cuerpos de Seguridad).»
 - Si se elige B: clave larga (frase de 5 o más palabras) y cifrado igual que la app OSINT. Valorar un alojamiento con inicio de sesión real, de modo que los archivos no se puedan descargar sin identificarse.
+
+## Cola automática: pedidos desde la web (12/12/2026)
+
+- «Obtener ID» y «Descargar publicación» ya NO abren Claude. La web deja el pedido cifrado en un repositorio PRIVADO de GitHub (`jmhs-2026/datos-cola`) y el programa vigilante del ordenador lo atiende con yt-dlp.
+- Cifrado:
+  - pedido: con la clave del ordenador (`datos/pc.json` pública; la privada `pc_privada.pem` está solo en `Documents\OSINT\vigilante`);
+  - resultados (`resultados.json`) y vídeos (`medios/*.bin`): con la clave de la app (`data.json`), igual que los enlaces;
+  - token de GitHub de la cola: en `datos/token.json`, cifrado con la clave de la app. Lo crea y lo guarda la persona dueña con `python guardar_token.py` (Claude no lo ve).
+- Programa vigilante: `Documents\OSINT\vigilante\vigilante.py` (config.json, vigilante.log). Arranca con Windows (acceso directo en la carpeta Inicio, `instalar_arranque.ps1`). Mira la cola cada 30 s.
+- La cola se guarda siempre como un único commit (sin historial): como máximo 30 resultados y 20 vídeos (≤ 95 MB cada uno; si pasa, se recomprime). Los anteriores siguen en el ordenador (`Documents\OSINT\Descargas`).
+- Solo admite URLs https de redes sociales conocidas (lista DOMINIOS en vigilante.py).
+- El usuario autorizó (12/12/2026) que el vigilante suba solo, sin preguntar, los resultados y vídeos cifrados a la cola privada. Los cambios de la web (este repositorio) se siguen subiendo solo con su permiso.
+- Sustituye a `herramientas\osint_buscar.py` y `resultados_pub.py` (ya no se usan; `datos/resultados.json` ya no existe).
+- Limitaciones: Instagram, Facebook y X pueden pedir sesión iniciada y fallar; el error sale en la tarjeta del resultado. El ordenador tiene que estar encendido.
+
+## Teléfonos: decisión (12/12/2026)
+
+- Claude NO hace consultas de teléfonos en los archivos «FILTRADO FACEBOOK» (formato de la filtración de Facebook de 2021) ni en los bots de Telegram. La fila «Teléfono» solo abre los bots con el número ya puesto (t.me/<bot>?start=<número>) para que el usuario consulte él mismo.
