@@ -44,9 +44,12 @@ input::placeholder{color:#6d82a6;font-weight:500}
 .legal{font-size:12px;color:var(--muted);max-width:44ch;margin:0 auto}
 
 /* Cabecera: escudo a la izquierda, título a la derecha (como el boceto) */
-.top{max-width:620px;margin:0 auto;padding:16px 16px 4px;display:flex;align-items:center;gap:16px}
+/* Rejilla de 3 columnas iguales a los lados: el título queda centrado en la pantalla */
+.top{max-width:620px;margin:0 auto;padding:16px 16px 4px;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;gap:12px}
 .top img{width:96px;height:96px;flex:none;filter:drop-shadow(0 6px 18px #000a)}
-.top .t{flex:1;min-width:0}
+.top .t{min-width:0;text-align:center}
+.top .t h1{white-space:nowrap;font-size:min(30px,5.6vw)}
+.top .ib{justify-self:end}
 .top h1{font-size:30px;letter-spacing:.1em}
 .top .sub{font:700 40px/1 var(--f-display);letter-spacing:.18em;color:var(--gold);margin-top:4px}
 .ib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;align-self:flex-start}
@@ -96,7 +99,7 @@ footer{padding:16px;text-align:center}
 .r video,.r img.med-i{width:100%;max-height:70vh;border-radius:10px;background:#000}
 #espera{font-size:14px;color:var(--warn)}
 #espera:empty{display:none}
-@media (max-width:380px){.top img{width:76px;height:76px}.top .sub{font-size:32px}.ico{width:70px;height:70px}.ico span{font-size:24px}}
+@media (max-width:380px){.top{grid-template-columns:76px 1fr 76px;gap:8px}.top img{width:76px;height:76px}.top .sub{font-size:32px}.ico{width:70px;height:70px}.ico span{font-size:24px}}
 </style>
 </head>
 <body>
