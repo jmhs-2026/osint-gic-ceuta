@@ -191,13 +191,13 @@ var SECCIONES=[
   {id:"amenazas",nombre:"Amenazas · Seguimiento, análisis y alertas",img:"t-amenazas.webp?v=1",alt:"Amenazas. Acceder"},
   {id:"paloma",nombre:"Seguimiento web · Ultras Siempre Paloma · SP06 · Ceuta",img:"t-paloma.webp?v=1",alt:"Ultras Siempre Paloma, seguimiento web. Acceder"},
   {id:"marruecos",nombre:"Actividad Marruecos · Futuro cambio de gobierno en España",img:"t-marruecos.webp?v=1",alt:"Actividad de Marruecos por el próximo cambio de gobierno en España. Acceder"},
-  {id:"ceutaunida",nombre:"Ceuta Unida · Concentración antifascista · 11/12/2026",img:"t-ceutaunida.webp?v=1",alt:"Ceuta Unida, concentración antifascista del 11 de diciembre. Acceder"},
   {id:"novedades",nombre:"Informe-novedad",img:"t-novedades.webp?v=1",alt:"Informes y novedades. Acceder"},
   {id:"historico",nombre:"HISTÓRICO · Seguimientos cesados",img:"t-historico.webp?v=1",alt:"Histórico de seguimientos cesados. Acceder"}
 ];
 /* Seguimientos cesados (datos en data.json, clave = id). Al cesar uno: mover sections.<x> a hist_<x> y añadirlo aquí. */
 var HIST=[
-  {id:"hist_ordenpublico",nombre:"Orden público · Elecciones 29N · Seguimiento de posibles alteraciones",cese:"01/12/2026",img:"t-ordenpublico.webp?v=1"}
+  {id:"hist_ordenpublico",nombre:"Orden público · Elecciones 29N · Seguimiento de posibles alteraciones",cese:"01/12/2026",img:"t-ordenpublico.webp?v=1"},
+  {id:"hist_ceutaunida",nombre:"Ceuta Unida · Concentración antifascista · 11/12/2026",cese:"13/12/2026",img:"t-ceutaunida.webp?v=1"}
 ];
 var NIVEL={"sin-datos":"Sin datos","sin-novedad":"Sin novedad","atencion":"Atención","alerta":"Alerta"};
 var $=function(i){return document.getElementById(i)};
@@ -793,7 +793,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)refr
 window.addEventListener("focus",refresh);
 setInterval(refresh,120000);
 /* Aviso de nueva versión: si version.json cambia respecto a esta página, pide cerrar y volver a entrar */
-var APPV="16",VERSHOWN=false;
+var APPV="17",VERSHOWN=false;
 async function checkVer(){
   if(VERSHOWN)return;
   try{
