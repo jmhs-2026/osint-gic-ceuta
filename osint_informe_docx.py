@@ -43,10 +43,19 @@ def widths(t,ws):
     for g,x in zip(t._tbl.tblGrid.findall(qn('w:gridCol')),ws):g.set(qn('w:w'),str(int(x*56.7)))
     for row in t.rows:
         for c,x in zip(row.cells,ws):c.width=Mm(x)
-def run(p,t,b=False,sz=None,col=None,it=False):
+NAV=re.compile(r'(?<![\w])(navidad(?:es)?|nochebuena|nochevieja|a[ñn]o nuevo|fiestas navide[ñn]as|reyes magos|(?:2[2-9]|3[01])/12(?:/20\d\d)?|0?[1-6]/0?1(?:/20\d\d)?|20\d\d/12/(?:2[2-9]|3[01])|20\d\d/0?1/0?[1-6]|(?:2[2-9]|3[01])(?: y (?:2[2-9]|3[01]))? de diciembre|[1-6](?: y [1-6])? de enero)(?![\w])',re.I)
+def _run1(p,t,b,sz,col,it):
     x=p.add_run(t);x.bold=b;x.italic=it
     if sz:x.font.size=Pt(sz)
     if col:x.font.color.rgb=RGBColor.from_string(col)
+    return x
+def run(p,t,b=False,sz=None,col=None,it=False):
+    if not t or col=='FFFFFF' or not NAV.search(t):return _run1(p,t,b,sz,col,it)
+    i=0;x=None
+    for m in NAV.finditer(t):
+        if m.start()>i:x=_run1(p,t[i:m.start()],b,sz,col,it)
+        x=_run1(p,m.group(0).upper(),True,sz,'C00000',it);i=m.end()
+    if i<len(t):x=_run1(p,t[i:],b,sz,col,it)
     return x
 def link(p,u,t=None):
     if not re.match(r'https?://',u or ''):run(p,u or '');return
