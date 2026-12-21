@@ -641,9 +641,10 @@ async function showNov(){
     var m=NOVLIST[0],name=m.nombre||"Informe.docx",tp=tipoDe(name),bytes=await fetchDoc(m);
     var h='<div class="card novcard"><p class="when"><span>'+tp[1]+' <b>'+esc(name)+'</b></span><span>Añadido '+esc(fmtT(m.t))+'</span></p><button class="gen" id="novdl">⬇ Descargar '+tp[0]+'</button></div><div class="docview" id="docview"></div>';
     var rest=NOVLIST.slice(1);
-    if(rest.length)h+='<h3 style="font:700 19px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:22px 0 0">Informes anteriores</h3><div class="hist" id="novhist">'+rest.map(function(r,i){var t=tipoDe(r.nombre||"");return '<div class="card novcard" data-i="'+(i+1)+'"><p class="when"><span>'+t[1]+' <b>'+esc(r.nombre||"Informe")+'</b></span><span>'+esc(fmtT(r.t))+'</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="gen" data-nview="'+(i+1)+'">👁 Ver</button><button class="gen" data-ndl="'+(i+1)+'">⬇ Descargar</button></div><div class="docview" hidden></div></div>'}).join('')+'</div>';
+    if(rest.length)h+='<button class="tile" id="novhbtn" style="margin-top:22px;display:flex;align-items:center;gap:12px;text-align:left;width:100%"><span style="font-size:30px">📁</span><span class="meta"><b>HISTÓRICO</b><small>'+rest.length+' informe'+(rest.length===1?'':'s')+' anterior'+(rest.length===1?'':'es')+' · pulsa para '+'abrir</small></span></button><div class="hist" id="novhist" hidden>'+rest.map(function(r,i){var t=tipoDe(r.nombre||"");return '<div class="card novcard" data-i="'+(i+1)+'"><p class="when"><span>'+t[1]+' <b>'+esc(r.nombre||"Informe")+'</b></span><span>'+esc(fmtT(r.t))+'</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="gen" data-nview="'+(i+1)+'">👁 Ver</button><button class="gen" data-ndl="'+(i+1)+'">⬇ Descargar</button></div><div class="docview" hidden></div></div>'}).join('')+'</div>';
     box.innerHTML=h;
     $("novdl").addEventListener("click",function(){saveNovFile(bytes,name)});
+    var hb=$("novhbtn");if(hb)hb.addEventListener("click",function(){var hs=$("novhist");hs.hidden=!hs.hidden;hb.querySelector("small").textContent=rest.length+" informe"+(rest.length===1?"":"s")+" anterior"+(rest.length===1?"":"es")+" · pulsa para "+(hs.hidden?"abrir":"cerrar")});
     await renderDoc(bytes,name,$("docview"));
   }catch(e){box.innerHTML='<p class="empty">No se pudo abrir el documento.</p>'}
 }
@@ -797,7 +798,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)refr
 window.addEventListener("focus",refresh);
 setInterval(refresh,120000);
 /* Aviso de nueva versión: si version.json cambia respecto a esta página, pide cerrar y volver a entrar */
-var APPV="19",VERSHOWN=false;
+var APPV="20",VERSHOWN=false;
 async function checkVer(){
   if(VERSHOWN)return;
   try{
