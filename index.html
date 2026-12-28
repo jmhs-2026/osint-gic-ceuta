@@ -294,10 +294,10 @@ function dropImgs(){Object.keys(BLOBS).forEach(function(f){URL.revokeObjectURL(B
 
 function band(n,t){return '<div class="band"><span class="n">'+n+'</span><span class="h">'+esc(t)+'</span></div>'}
 function kpi(t,v,sb,c){return '<div class="kpi" style="--c:'+c+'"><div class="t">'+esc(t)+'</div><div class="v">'+esc(String(v))+'</div><div class="s">'+esc(sb)+'</div></div>'}
-function renderReport(r){
+function renderReport(r,pid){
   var lvl=r.nivel||"sin-datos", it=(r.interes||[]).filter(function(x){return x&&typeof x==="object"}), nv=it.filter(function(x){return x.verificado===false}).length, ok=it.length-nv, n=0;
   var h='<article class="rep lv-'+esc(lvl)+'">'+
-    '<div class="hero"><div><div class="k">OSINT CEUTA · Seguimiento</div><h2>'+esc(r.titulo||"Informe")+'</h2><div class="m">Último barrido: <b>'+esc(r.actualizadoTexto||"")+'</b>'+(r.periodo?' · Periodo: <b>'+esc(r.periodo)+'</b>':'')+'</div></div>'+
+    '<div class="hero"><div><div class="k">OSINT CEUTA · Seguimiento</div><h2>'+esc(r.titulo||"Informe")+'</h2><div class="m">Último barrido: <b>'+esc(r.actualizadoTexto||"")+'</b>'+(r.periodo?' · Periodo: <b>'+esc(r.periodo)+'</b>':'')+(pid&&PROG[pid]?'<br>Próximo barrido: <b>'+esc(proxBarrido(pid))+'</b>':'')+'</div></div>'+
     '<div class="lv"><small>NIVEL DEL BARRIDO</small><b>'+esc(NIVEL[lvl]||lvl)+'</b></div></div>'+
     '<div class="kpis">'+kpi("Nivel",NIVEL[lvl]||lvl,"del último barrido",lvl==="alerta"?"#c0392b":lvl==="atencion"?"#d9922b":lvl==="sin-novedad"?"#2e8b57":"#5b6573")+
     kpi("Puntos de interés",(r.interes||[]).length,"detectados en el periodo","#2d6cdf")+
@@ -342,13 +342,30 @@ function renderGrupos(gs){
     '<details><summary><span>Todos los mensajes por grupo</span><span class="src">'+nT+'</span></summary><div>'+all+'</div></details>';
 }
 
+var PROG={inmigracion:{h:["08:00","22:00"]},deportaciones:{h:["10:15"]},perfiles:{h:["11:30"]},amenazas:{h:["09:30"]},marruecos:{h:["06:00"]},paloma:{h:["07:00"],d:[1,4]}};
+function proxBarrido(id){
+  var P=PROG[id];if(!P)return"";
+  var f=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()),g={};
+  f.forEach(function(x){g[x.type]=x.value});
+  var WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6},NM=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var wd=WD[g.weekday],now=(+g.hour%24)*60+(+g.minute);
+  for(var i=0;i<8;i++){
+    var d=(wd+i)%7;if(P.d&&P.d.indexOf(d)<0)continue;
+    for(var k=0;k<P.h.length;k++){
+      var m=P.h[k].split(":"),t=(+m[0])*60+(+m[1]);
+      if(i===0&&t<=now)continue;
+      return(i===0?"hoy":i===1?"mañana":NM[d])+" a las "+P.h[k];
+    }
+  }
+  return"";
+}
 function home(){
   var h='<div class="hello"><h2>Barridos activos</h2><p>Toca un apartado para ver el último informe.</p></div><div class="tiles">';
   SECCIONES.forEach(function(s){
     var o=SEC[s.id], r=o&&o.ultimo;
     if(s.id==="historico"){h+='<button class="tile" data-go="historico"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta"><small>'+HIST.length+' seguimiento'+(HIST.length===1?'':'s')+' cesado'+(HIST.length===1?'':'s')+'</small></span></button>';return}
     if(s.id==="novedades"){h+='<button class="tile" data-go="novedades"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta"><small>'+(NOV?'Último informe: '+esc(fmtT(NOV.t)):'Aún sin informes')+'</small></span></button>';return}
-    h+='<button class="tile" data-go="'+s.id+'"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta">'+chip(r&&r.nivel)+'<small>'+(r?'Actualizado '+esc(r.actualizadoTexto||""):'Aún sin informes')+'</small></span></button>';
+    h+='<button class="tile" data-go="'+s.id+'"><span class="img"><img src="'+s.img+'" alt="'+esc(s.alt)+'"></span><span class="meta">'+chip(r&&r.nivel)+'<small>'+(r?'Último barrido: '+esc(r.actualizadoTexto||""):'Aún sin informes')+'</small>'+(PROG[s.id]?'<small>Próximo barrido: '+esc(proxBarrido(s.id))+'</small>':'')+'</span></button>';
   });
   $("main").innerHTML=h+'</div>';
 }
@@ -374,7 +391,7 @@ function section(id){
   if(o&&o.ultimo)h+='<div class="genp" id="genpanel" hidden><b>¿Qué documento quieres generar?</b><button data-doc="'+id+':todos">Resumen de todos los barridos</button><button data-doc="'+id+':ultimo">Resumen del último barrido</button></div>';
   if(!o||!o.ultimo)h+='<p class="empty">Todavía no hay informes publicados en este apartado.</p>';
   else{
-    h+=renderReport(o.ultimo);
+    h+=renderReport(o.ultimo,id);
     var hs=o.historial||[];
     if(hs.length)h+='<h3 style="font:700 19px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:22px 0 0">Informes anteriores</h3><div class="hist">'+hs.map(function(r){
       return '<details><summary><span>'+esc(r.titulo||"Informe")+'</span><span>'+chip(r.nivel)+'</span></summary><div>'+renderReport(r)+'</div></details>';
@@ -799,7 +816,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)refr
 window.addEventListener("focus",refresh);
 setInterval(refresh,120000);
 /* Aviso de nueva versión: si version.json cambia respecto a esta página, pide cerrar y volver a entrar */
-var APPV="21",VERSHOWN=false;
+var APPV="22",VERSHOWN=false;
 async function checkVer(){
   if(VERSHOWN)return;
   try{
